@@ -119,7 +119,8 @@ tasks.register('sourceBundle', Zip) {
     into('AugmentBrawl') {
         from(projectDir) {
             include 'src/**', 'gradle/wrapper/**', 'build.gradle', 'settings.gradle', 'gradlew.bat',
-                    'README.md', 'docs/**', 'tools/Reference.java', '.github/workflows/*.yml',
+                    'README.md', 'README.ko.md', 'docs/**', 'tools/Reference.java',
+                    'tools/reference-en.txt', '.github/workflows/*.yml',
                     'deploy/*.py', 'deploy/tests/*.py'
         }
         from('.gitignore', '.gitattributes')

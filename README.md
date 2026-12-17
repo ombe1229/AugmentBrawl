@@ -1,37 +1,40 @@
-# 증강 난투전 · AugmentBrawl
+# AugmentBrawl
 
-**Paper 1.21.11 · Java 21 · 2–16인 · 개인전과 팀전 · 1인 연습 지원**
+**English** · [한국어](README.ko.md)
 
-같은 철검과 활을 들고 시작해 매 라운드 증강을 고르는 Minecraft PvP 플러그인입니다. 첫 판에는 되돌아오는 화살과 흡혈을, 다음 판에는 연속 점프와 착지 피해를 조합해 보세요. 한 경기에서 검, 투사체, 방어, 이동 효과를 자유롭게 섞을 수 있습니다.
+**Paper 1.21.11 · Java 21 · 2–16 players · Free-for-all, teams and solo practice**
 
-[최신 정식 릴리즈](https://github.com/vespera-moe/AugmentBrawl/releases/latest) · [플레이 가이드](docs/play.md) · [증강 94종과 설정 36개](docs/reference.md) · [패치 내역](docs/patches.md) · [개발 문서](docs/README.md)
+Everyone starts with the same iron sword and bow. Draft augments between rounds to build your own playstyle. Pair returning arrows with lifesteal, or chain midair jumps into a damaging landing. Mix melee, ranged, movement and defensive cards in any order.
 
-![직접 그린 실버 30종, 골드 32종, 프리즘 32종 아이콘](docs/images/augments.png)
+[Latest release](https://github.com/vespera-moe/AugmentBrawl/releases/latest) · [Play guide](docs/play.md) · [94 augments and 36 settings](docs/reference.md) · [Patch history](docs/patches.md) · [Developer guide](docs/development.md)
 
-## 바로 시작하기
+![Original icons for 30 Silver, 32 Gold and 32 Prism augments](docs/images/augments.png)
 
-1. [릴리즈](https://github.com/vespera-moe/AugmentBrawl/releases)에서 `AugmentBrawl-1.8.3.jar`를 받아 꺼진 Paper 서버의 `plugins/`에 놓습니다. 기존 버전이 있다면 백업하고 한 버전만 남깁니다.
-2. Java 21로 서버를 시작하고 로그의 `증강 난투전 준비 완료`를 확인합니다. 데이터베이스나 별도 클라이언트 모드가 필요하지 않습니다. [선택 리소스팩](docs/play.md#리소스팩)을 설정하면 전용 아이콘과 쿨타임 줄을 볼 수 있습니다.
-3. 혼자라면 관리자가 `/ab practice`를 입력하고 카드를 하나 고릅니다. 전투가 시작된 뒤 `/ab give P11`로 되감는 활시위를 받아 활을 끝까지 당겨 보세요. 여럿이라면 모두 `/ab join`을 입력하고 호스트가 `/ab start`를 실행합니다.
+## Start a game
 
-## 한 경기의 흐름
+1. Download `AugmentBrawl-1.8.3.jar` from [Releases](https://github.com/vespera-moe/AugmentBrawl/releases/tag/1.8.3). [Verify the JAR](docs/release.md#verify-a-release), stop Paper, back up any previous version and leave a single plugin JAR in `plugins/`.
+2. Start Paper with Java 21. Check the console for the plugin’s ready message. The game UI is in Korean. The [optional resource pack](docs/play.md#resource-pack) adds icons and a cooldown row. You can play without a client mod or external database.
+3. **Solo** — As an admin, run `/ab practice` and choose a card. Once combat starts, try `/ab give P11` and fully draw your bow. Move sideways to steer the returning arrow.
+4. **Multiplayer** — Have everyone run `/ab join`. The host starts the match with `/ab start`.
 
-기본값은 7라운드, 라운드당 90초입니다. 첫 라운드는 두 장, 이후에는 한 장씩 골라 최종적으로 여덟 장을 보유합니다. 매 선택마다 전원에게 같은 등급이 나오고 각자의 후보는 다릅니다. 같은 카드는 한 번만 보유할 수 있습니다.
+## Match basics
 
-| 무엇을 하고 싶나요? | 조작 |
+By default, play seven 90-second rounds. Pick twice before round one and once before each subsequent round for eight cards total. Everyone rolls the same grade per pick and receives individual offers. Each ID can be owned once.
+
+| Action | Control |
 | --- | --- |
-| 카드 다시 뽑기 | 후보 아래 버튼을 칸마다 한 번씩 클릭 |
-| 보유 증강 / 전체 도감 | `/ab list` / `/ab cards` |
-| 첫 번째 / 두 번째 액티브 | 기본 키 `F` / `Shift+F` |
-| 이펙트 간소화 / 효과음 조절 | `/ab fx` / `/ab sound 35` |
-| 팀전 시작 준비 | 호스트가 `/ab set teams 2` 후 참가자가 `/ab team 1` 또는 `/ab team 2` |
-| 경기 종료 | 호스트가 `/ab stop` |
+| Reroll an offer | Click below that slot once per pick |
+| Check your build or browse all cards | `/ab list` or `/ab cards` |
+| Use your first or second active | `F` or `Shift+F` by default |
+| Reduce effects or set volume | `/ab fx` or `/ab sound 35` |
+| Set up teams | Host runs `/ab set teams 2`. Players use `/ab team 1` or `/ab team 2`. |
+| Stop the match | Host runs `/ab stop` |
 
-처치 3점, 도움 1점으로 정규 순위를 정합니다. 공동 1위끼리는 부활이 없는 연장전에서 좁아지는 월드보더 안의 마지막 생존 팀을 가립니다.
+Kills score three points and assists score one. A tie for first sends the leaders to overtime. The border shrinks and the last side standing wins.
 
-## 소스에서 빌드하기
+## Build from source
 
-JDK 21과 Python 3.11 이상을 사용합니다. Windows에서는 `./gradlew` 대신 `gradlew.bat`을 실행합니다.
+Use JDK 21 and Python 3.11 or newer. On Windows use `gradlew.bat` in place of `./gradlew`.
 
 ```sh
 ./gradlew clean build
@@ -39,6 +42,8 @@ python3 -m unittest discover -s deploy/tests
 python3 -m deploy.check_build
 ```
 
-플러그인은 `build/libs/`에, 전용 팩과 빌드 가능한 소스 ZIP은 `build/distributions/`에 생성됩니다. 게임 서버에서는 JAR만 실행합니다. [개발 과정과 코드 구조](docs/development.md), [수치 변경 절차](docs/balance.md), [릴리즈와 자동 배포](docs/release.md)를 참고하세요.
+Find the JAR under `build/libs/` and the resource pack and source ZIP under `build/distributions/`. Only the JAR goes in `plugins/`.
 
-이 프로젝트는 독립적으로 만든 미니게임입니다. 공식 Minecraft 제품이 아니며 Mojang이나 Microsoft의 승인을 받지 않았습니다.
+[Documentation](docs/README.md) · [Balance and configuration](docs/balance.md) · [Releases and deployment](docs/release.md)
+
+AugmentBrawl is an independent minigame. It is not an official Minecraft product and has no approval from Mojang or Microsoft.

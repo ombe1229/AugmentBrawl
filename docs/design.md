@@ -1,44 +1,46 @@
-# 왜 직업을 없앴나
+# Why the game has no classes
 
-[목차](README.md) · [실제 기본값](reference.md) · [개발 과정](development.md)
+**English** · [한국어](ko/design.md)
 
-## 출발점
+[Guides](README.md) · [Defaults](reference.md) · [Development](development.md)
 
-짧은 PvP를 반복하면서 같은 사람이 매번 다른 방식으로 싸울 수 있을까? 이 질문에서 시작했다. 리그 오브 레전드의 아레나와 무작위 총력전 아수라장에서 참고한 지점은 **짧은 선택이 다음 교전의 행동을 바꾸는 경험**이다. 이 게임에서는 그 선택을 Minecraft의 검 충전, 활 당기기, 지형, 점프, 눈덩이에 연결했다. 카드 이름과 수치, 아이콘은 이 게임을 위해 만들었다.
+## Starting point
 
-광산 수레를 미는 목표전도 후보였다. 첫 버전에서는 참가 인원이 달라져도 같은 룰로 증강 조합을 시험할 수 있는 라운드 난투전을 선택했다. 3명이면 각자 적인 개인전, 4명이면 같은 전장에서 2대2를 열 수 있다. 한 서버에서 한 경기를 진행한다.
+How can the same player fight differently every match? Arena and ARAM Mayhem in League of Legends inspired the short choices between encounters. Here those choices change familiar Minecraft actions such as charging a sword, drawing a bow, jumping and throwing snowballs. The cards, numbers and icons were made for this game.
 
-## 선택이 플레이 방식을 바꾼다
+A minecart escort mode was an early idea. A round-based brawl let us test combinations with different group sizes on one map. Three players can fight individually and four can split into pairs. Each server runs one match at a time.
 
-| 첫 선택 | 나중에 붙이는 카드 | 실제로 생기는 선택 |
+## Building a playstyle
+
+| First pick | Later picks | Decision |
 | --- | --- | --- |
-| S10 두 번째 발판 | P08 유성 착륙, G08 구름 계단 | 공중에서 거리를 벌릴지, 2블록 이상 내려와 착지 피해를 줄지 결정한다. |
-| P11 되감는 활시위 | P25 부채꼴 활, S09 작은 송곳니 | 발사 후 자신의 위치를 옮겨 귀환 경로를 바꾸거나, 적중한 자리에서 회복을 노린다. |
-| G10 민병대 | G05 반 블록의 차이, G02 황금 박자 | 3초간 체력을 잃지 않은 상태로 진입하고 긴 사거리의 공속 손실을 보완한다. |
-| G28 벌꿀 장화 | P19 가시 정원, P06 푸른 맥박 | 적이 지나는 길을 늦추면서 아군에게 이동 공간을 남긴다. |
+| S10 Second Step | P08 Meteor Landing, G08 Cloud Steps | Stay airborne to escape or fall at least two blocks to deal damage. |
+| P11 Rewinding Bowstring | P25 Fan Bow, S09 Small Fangs | Move after firing to steer the return through enemies and recover HP. |
+| G10 Homeguard | G05 Half a Block, G02 Golden Rhythm | Approach after three seconds without HP loss and offset the speed cost of longer reach. |
+| G28 Honey Boots | P19 Thorn Garden, P06 Blue Pulse | Slow a choke point while keeping it open for teammates. |
 
-모두 같은 장비로 시작한다. 특정 직업이 다음 제안을 제한하지 않는다. 한 번의 선택에서 등급을 전원 공통으로 뽑고, 그 안에서 각자의 미보유 카드만 섞는다. 실버와 프리즘 사이의 운 차이는 줄이면서 후보 구성을 다르게 만들기 위해서다.
+Everyone starts with identical gear. Each pick rolls one grade for the lobby. Individual offers come from unowned cards in that grade, so a lucky grade roll benefits everyone.
 
-- 후보는 최대 세 장이다. 각 칸을 한 번씩 다시 뽑을 수 있다. 같은 선택에서 버린 카드가 다시 나오지 않도록 한 번 섞은 목록의 나머지를 사용한다.
-- 같은 ID는 한 장만 획득한다. 서로 다른 등급의 비슷한 효과는 합칠 수 있다. 예를 들어 공중 점프 세 장을 모두 모으면 기본 점프로 시작해 총 7번 뛴다.
-- 액티브는 두 개다. 세 번째부터는 후보에서 빠진다. 검 휘두르기, 질주, 착지처럼 익숙한 조작으로 발동하는 효과를 많이 넣어 별도 단축키 부담을 줄였다.
-- 기본 선택 시간은 15초다. 시간이 끝나면 남은 후보 중 무작위로 결정한다. 유효 후보가 없거나 보유 상한에 도달했다면 해당 선택을 건너뛴다.
+- Up to three offers appear. Reroll each slot once from the unused part of the shuffled pool. Discarded cards stay out for that pick.
+- Each ID is unique. Similar effects across grades stack. All three jump cards allow seven jumps including takeoff.
+- Two active slots keep controls manageable. Further actives leave the pool once both slots fill. Many effects trigger through ordinary actions such as swinging, sprinting or landing.
+- After 15 seconds the default timeout picks a random remaining offer. Players at capacity or without eligible cards skip that pick.
 
-## 한 판의 리듬
+## What survives a transition
 
-정규 라운드에는 부활이 있다. 한 번 실수한 사람도 다음 교전에서 새 증강을 시험할 수 있다. 처치는 3점, 도움은 1점이다. 도움은 최근 5초 동안 피해자 최대 체력의 10% 이상 피해를 주거나 제어 효과를 건 경우, 또는 직접 기여한 아군을 지원한 경우에 집계할 수 있다. 팀전은 개인 점수를 팀 단위로 합산한다.
+Regulation includes respawns. Kills award three points and assists award one. Within the last five seconds, dealing at least 10% of the victim’s max HP, applying control or supporting a direct contributor can qualify for an assist. Team scores sum individual points.
 
-| 경계 시점 | 유지되는 것 | 다시 시작되는 것 |
+| Transition | Kept | Reset |
 | --- | --- | --- |
-| 일반 부활 | 점수, 보유 카드, 경기 누적 성장, 일부 증강의 재사용 대기 | 체력, 목숨 단위 버프·보호막, 이동 기록 |
-| 다음 정규 라운드 | 점수, 보유 카드, 경기 누적 성장 | 전투 상태, 지형 효과, 쿨타임, 불사조 사용권 |
-| 1위 동점 연장전 | 보유 카드, 성장 수치 | 동점 팀만 새 전투를 시작하고 불사조 사용권을 한 번 더 받는다. 추가 카드 선택과 일반 부활은 없다. |
-| 경기 종료 | 플레이어 원래 상태와 저장한 개인 표시 설정 | 다음 경기는 카드와 성장 수치를 비운 상태에서 시작한다. |
+| Respawn | Points, cards, match growth and some cooldowns | HP, life-specific buffs, shields and movement history |
+| Next round | Points, cards and match growth | Combat state, terrain, cooldowns and Phoenix charge |
+| First-place tie | Cards and growth | Tied leaders start fresh with one more Phoenix charge, no draft and no ordinary respawn |
+| Match end | Original player state and saved display preferences | Cards and growth |
 
-전장은 기본적으로 참가자 1–4명 32블록, 5–8명 48블록, 9–12명 64블록, 13–16명 80블록 폭이다. 연장전은 60초에 걸쳐 실제 월드보더를 6블록 폭으로 줄인다. 밖에서 안으로 돌아올 수 있다. 동시에 마지막 팀들이 탈락하면 기본값은 마지막 생존자끼리 재대결이다. 불사조는 재대결마다 다시 지급하지 않는다.
+Default widths are 32, 48, 64 and 80 blocks for groups of 1–4, 5–8, 9–12 and 13–16. In overtime the world border contracts to six blocks over 60 seconds. Anyone outside can return. If the last sides die simultaneously, the default rematch brings back the final contenders without refreshing Phoenix again.
 
-## 플레이테스트가 바꾼 것
+## Lessons from playtesting
 
-초기에는 벽을 끼고 달려야 빨라졌다. 맵 구조 때문에 발동 기회가 적어 체력 피해 없이 시간을 버티는 **민병대**로 교체했다. 활은 당기기와 발사 감각을 남기되 탄약이 소진되지 않게 했다. 검의 사거리가 늘어나자 가까이 접근하는 쪽의 불리함을 줄이기 위해 공속 감소를 붙였다.
+The original wall-running bonus rarely triggered on the map. Homeguard rewards avoiding HP loss instead. Unlimited ammunition kept the rhythm of drawing a bow. Longer sword reach now costs attack speed so opponents have a chance to close in.
 
-연출은 원인과 결과를 알아볼 수 있어야 한다. 꿀과 열매 덤불은 지형으로 보여 주면서 아군 이동을 보호한다. 경고 지점에 실제 낙뢰가 보이지만 불이 번지거나 피해가 두 번 들어가지 않는다. 원거리 연사가 조준을 가렸을 때는 발사자가 보는 자기 공격만 덜어냈다. [버전별 변경 이유와 측정값](patches.md)에 당시 상황과 검증 범위를 정리했다.
+Honey and berries show where enemies lose mobility while allies retain movement. Lightning marks the warned point without fire or duplicate damage. Rapid shots leave the shooter’s crosshair clear while other players still see the full effect. See the [measurements](patches.md).

@@ -7,28 +7,106 @@ import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
 import java.util.StringJoiner;
 
 /** Renders the same descriptions, option names and numbers the plugin presents to the host. */
 public final class Reference {
-    private static final Path FILE = Path.of("docs/reference.md");
-
     public static void main(String[] args) throws IOException {
-        String content = render(args[1]);
-        if (args[0].equals("writeReference")) {
-            Files.createDirectories(FILE.getParent());
-            Files.writeString(FILE, content);
-        } else if (!Files.exists(FILE) || !Files.readString(FILE).equals(content)) {
-            throw new IllegalStateException("Run ./gradlew writeReference and commit " + FILE);
+        check(args[0], Path.of("docs/reference.md"), english(args[1]));
+        check(args[0], Path.of("docs/ko/reference.md"), korean(args[1]));
+    }
+
+    private static void check(String task, Path file, String content) throws IOException {
+        if (task.equals("writeReference")) {
+            Files.createDirectories(file.getParent());
+            Files.writeString(file, content);
+        } else if (!Files.exists(file) || !Files.readString(file).equals(content)) {
+            throw new IllegalStateException("Run ./gradlew writeReference and commit " + file);
         }
     }
 
-    private static String render(String version) {
+    private static String[] take(Map<String, String[]> entries, String id, int columns) {
+        String[] entry = entries.remove(id);
+        if (entry == null || entry.length != columns || Arrays.stream(entry).anyMatch(String::isBlank))
+            throw new IllegalArgumentException("Missing or invalid English entry for " + id);
+        return entry;
+    }
+
+    private static String label(Enum<?> value) {
+        String name = value.name();
+        return name.charAt(0) + name.substring(1).toLowerCase(Locale.ROOT);
+    }
+
+    private static String english(String version) throws IOException {
+        Map<String, String[]> entries = new HashMap<>();
+        for (String line : Files.readAllLines(Path.of("tools/reference-en.txt"))) {
+            if (line.isBlank()) continue;
+            String[] fields = line.split("\\|", -1);
+            if (entries.put(fields[0], fields) != null)
+                throw new IllegalArgumentException("Repeated English entry for " + fields[0]);
+        }
+        StringBuilder out = new StringBuilder("# ").append(version).append(" defaults\n\n")
+                .append("**English** · [한국어](ko/reference.md)\n\n")
+                .append("[Guides](README.md) · [Balance](balance.md) · [Patch history](patches.md)\n\n")
+                .append("A fresh server starts with ").append(Augment.values().length)
+                .append(" augments and ").append(Option.values().length)
+                .append(" settings. Saved YAML values take precedence. Use IDs in commands. ")
+                .append("English names describe the Korean cards in the game.\n\n")
+                .append("[Silver](#silver) · [Gold](#gold) · [Prism](#prism) · [Match settings](#match-settings)\n\n")
+                .append("## Augment settings\n\n")
+                .append("Each ID in `augments.yml` starts with `enabled: true`. Times are in seconds. ")
+                .append("Write `key=value` entries as `key: value` in YAML. ")
+                .append("Run `./gradlew writeReference` to update both languages.\n");
+        for (Augment.Grade grade : Augment.Grade.values()) {
+            var cards = Arrays.stream(Augment.values()).filter(a -> a.grade == grade).toList();
+            out.append("\n## ").append(label(grade)).append("\n\n").append(cards.size())
+                    .append(" augments\n\n| ID | Augment | Type | Effect | Defaults |\n")
+                    .append("| --- | --- | --- | --- | --- |\n");
+            for (Augment card : cards) {
+                String[] entry = take(entries, card.name(), 3);
+                String effect = entry[2].replace("{lock}", Integer.toString(Option.REWIND_LOCK.initial));
+                StringJoiner defaults = new StringJoiner(" ");
+                for (var field : card.defaults.entrySet()) {
+                    String value = number(field.getValue());
+                    defaults.add(tick(field.getKey() + "=" + value));
+                    effect = effect.replace("{" + field.getKey() + "}", value);
+                }
+                if (effect.contains("{") || effect.contains("}"))
+                    throw new IllegalArgumentException("Unknown English placeholder for " + card);
+                row(out, tick(card.name()), entry[1], label(card.kind), effect, defaults.toString());
+            }
+        }
+        out.append("\n## Match settings\n\nUse integers in `config.yml`. ")
+                .append("Grade probabilities must sum to 100.\n\n")
+                .append("| Key | Setting | Default | Range or choices |\n| --- | --- | --- | --- |\n");
+        for (Option opt : Option.values()) {
+            String[] entry = take(entries, opt.name(), opt.choices() ? opt.max + 3 : 2);
+            String initial = tick(Integer.toString(opt.initial));
+            String range = opt.min + "–" + opt.max;
+            if (opt == Option.TEAMS) range = "0 free-for-all, 2–" + opt.max + " teams";
+            if (opt == Option.CAP) range = "0 unlimited, 1–" + opt.max;
+            if (opt.choices()) {
+                initial += " (" + entry[opt.initial + 2] + ")";
+                StringJoiner choices = new StringJoiner(" / ");
+                for (int i = opt.min; i <= opt.max; i++) choices.add(i + " " + entry[i + 2]);
+                range = choices.toString();
+            }
+            row(out, tick(opt.key()), entry[1], initial, range);
+        }
+        if (!entries.isEmpty()) throw new IllegalArgumentException("Unused entries " + entries.keySet());
+        return out.toString();
+    }
+
+    private static String korean(String version) {
         StringBuilder out = new StringBuilder();
         Tuning tuning = new Tuning();
         out.append("# ")
                 .append(version)
                 .append(" 기본 수치표\n\n")
+                .append("[English](../reference.md) · **한국어**\n\n")
                 .append("[문서 목차](README.md) · [계산 예시와 수치 변경](balance.md) · [패치 이력](patches.md)\n\n")
                 .append("새 서버에서 생성되는 증강 ")
                 .append(Augment.values().length)

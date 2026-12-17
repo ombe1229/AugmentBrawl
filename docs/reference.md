@@ -1,169 +1,171 @@
-# 1.8.3 기본 수치표
+# 1.8.3 defaults
 
-[문서 목차](README.md) · [계산 예시와 수치 변경](balance.md) · [패치 이력](patches.md)
+**English** · [한국어](ko/reference.md)
 
-새 서버에서 생성되는 증강 94종과 경기 설정 36개의 기본값이다. 기존 서버는 저장된 설정이 우선한다. 표를 갱신하려면 코드 수정 후 `./gradlew writeReference`를 실행한다.
+[Guides](README.md) · [Balance](balance.md) · [Patch history](patches.md)
 
-[실버](#실버) · [골드](#골드) · [프리즘](#프리즘) · [경기 설정](#경기-설정)
+A fresh server starts with 94 augments and 36 settings. Saved YAML values take precedence. Use IDs in commands. English names describe the Korean cards in the game.
 
-## 증강 설정
+[Silver](#silver) · [Gold](#gold) · [Prism](#prism) · [Match settings](#match-settings)
 
-`augments.yml`의 첫 단계 키는 ID다. 각 항목에는 아래 숫자 외에 `enabled: true`가 있다. 시간은 초 단위다. 표의 `key=value`는 키와 값을 함께 읽기 위한 표기다. 실제 YAML에서는 `key: value`로 작성한다.
+## Augment settings
 
-## 실버
+Each ID in `augments.yml` starts with `enabled: true`. Times are in seconds. Write `key=value` entries as `key: value` in YAML. Run `./gradlew writeReference` to update both languages.
 
-30종
+## Silver
 
-| ID | 증강 | 유형 | 기본 효과 | 조절 키와 기본값 |
+30 augments
+
+| ID | Augment | Type | Effect | Defaults |
 | --- | --- | --- | --- | --- |
-| `S01` | 한 겹 더 | 능력치 | 최대 체력이 14 늘어난다. | `hp=14` |
-| `S02` | 돌 주먹 | 능력치 | 검 기본 공격력이 2 오른다. | `attack=2` |
-| `S03` | 손풀기 | 능력치 | 검 공격 충전 속도가 15% 빨라진다. | `haste=15` |
-| `S04` | 가벼운 발 | 능력치 | 지상 이동 속도가 9% 빨라진다. | `speed=9` |
-| `S05` | 행운의 조각 | 능력치 | 검과 화살의 치명타 확률이 20%p 오른다. | `crit=20` |
-| `S06` | 두꺼운 밑창 | 능력치 | 적에게 받는 넉백이 30% 줄어든다. | `resist=30` |
-| `S07` | 깃털 갑옷 | 능력치 | 모든 투사체로 받는 피해가 20% 줄어든다. | `reduction=20` |
-| `S08` | 빠른 숨고르기 | 능력치 | 비전투 기본 회복이 5초 대신 3초 후 시작된다. | `wait=3` |
-| `S09` | 작은 송곳니 | 능력치 | 적에게 준 실제 피해의 6%만큼 체력을 회복한다. 기본 공격, 화살, 증강 추가 피해, 소환수 피해, 지속 피해가 모두 적용된다. 적의 남은 체력을 초과한 피해는 제외한다. | `steal=6` |
-| `S10` | 두 번째 발판 | 기본 행동 | 착지 전 공중에서 1회 더 점프할 수 있다. | `jumps=1` |
-| `S11` | 도움닫기 | 기본 행동 | 땅에서 5블록 이상 연속 질주한 뒤 점프하면 수평으로 2블록 더 나아간다. | `sprint=5` `boost=2` |
-| `S12` | 조용한 조준 | 기본 행동 | 웅크린 채 쏜 화살은 8블록 이상 날아가면 피해가 20% 늘어난다. | `range=8` `bonus=20` |
-| `S13` | 마중물 | 기본 행동 | 눈덩이 원본이나 파편으로 맞힌 적마다 한 발당 검 표식 하나를 남긴다. 3초 안에 그 적을 검으로 치면 표식을 소모해 체력을 6 회복한다. | `window=3` `heal=6` |
-| `S14` | 큰 걸음 | 기본 행동 | 한 블록 높이의 턱을 자동으로 오른다. 턱을 오르면 1.5초간 이동 속도가 15% 증가한다. 가속에만 5초 쿨타임이 적용된다. | `time=1.5` `speed=15` `cd=5` |
-| `S15` | 올려치기 | 기본 행동 | 자신보다 발 위치가 1블록 이상 높은 적을 검으로 치면 피해를 4 더 준다. | `height=1` `damage=4` |
-| `S16` | 발구르기 | 기본 행동 | 2블록 이상 내려와 착지하면 주변 2블록의 적을 1.5블록 밀어낸다. 쿨타임 5초. | `fall=2` `radius=2` `push=1.5` `cd=5` |
-| `S17` | 바통 터치 | 기본 행동 | 검과 활을 번갈아 4초 안에 적중시키면 두 번째 공격의 피해가 3 늘어난다. | `window=4` `damage=3` |
-| `S18` | 첫눈 | 자동 발동 | 전투를 5초간 벗어나면 다음 검 또는 화살 적중 시 적을 1.5초간 20% 둔화시킨다. | `wait=5` `time=1.5` `slow=20` |
-| `S19` | 비상식량 | 자동 발동 | 체력이 35% 이하로 떨어지면 3초에 걸쳐 체력을 12 회복한다. 쿨타임 18초. | `threshold=35` `time=3` `heal=12` `cd=18` |
-| `S20` | 세 번째 종 | 자동 발동 | 같은 적에게 5초 안에 검이나 화살을 합쳐 3회 맞히면 세 번째에 추가 피해 7을 주고 해당 적의 횟수만 초기화한다. 한 번에 발사한 여러 화살은 적마다 1회만 센다. | `window=5` `hits=3` `damage=7` |
-| `S21` | 잔돈 저금통 | 자동 발동 | 비전투 기본 회복이 시작될 때 보호막 4를 한 번 얻는다. 증강으로 발생한 초과 회복량의 50%를 보호막으로 전환한다. 이 증강의 보호막은 최대 10이며 마지막 획득 후 5초간 유지된다. | `shield=4` `ratio=50` `cap=10` `time=5` |
-| `S22` | 토끼 굴 | 자동 발동 | 피해를 받으면 1.5초간 이동 속도가 18% 오른다. 쿨타임 7초. | `time=1.5` `speed=18` `cd=7` |
-| `S23` | 밥 한 숟갈 | 자동 발동 | 처치나 어시스트를 기록하면 체력을 9 회복한다. 쿨타임 3초. | `heal=9` `cd=3` |
-| `S24` | 호두 껍질 | 자동 발동 | 적에게 피해를 받으면 4초간 보호막 9를 얻는다. 쿨타임 12초. | `time=4` `shield=9` `cd=12` |
-| `S25` | 등불 요정 | 자동 발동 | 적에게 피해를 주면 자신과 5블록 안에서 체력 비율이 가장 낮은 다른 아군 한 명이 체력을 4씩 회복한다. 쿨타임 6초. | `radius=5` `heal=4` `cd=6` |
-| `S26` | 눈 주머니 | 규칙 변형 | 눈덩이를 최대 3개까지 보유하며 4초마다 한 개씩 충전한다. | `capacity=3` `interval=4` |
-| `S27` | 꼬리별 | 규칙 변형 | 화살에 맞은 적의 윤곽이 자신과 아군에게 2초간 보인다. | `time=2` |
-| `S28` | 양털 외투 | 규칙 변형 | 같은 적에게 2초 안에 다시 맞으면 두 번째 피격부터 받는 피해가 12% 줄어든다. 공격자별로 마지막 피격 시점부터 2초가 지나면 초기화된다. 감소율은 중첩되지 않는다. | `window=2` `reduction=12` |
-| `S29` | 찹쌀 눈덩이 | 규칙 변형 | 눈덩이가 지면에 맞으면 반경 2블록에 2초간 적을 20% 둔화시키는 눈밭이 남는다. | `radius=2` `time=2` `slow=20` |
-| `S30` | 옆걸음 | 액티브 | 지상과 공중에서 이동 방향으로 최대 3블록 피한다. 멈춰 있으면 뒤로 이동한다. 무적 시간은 없으며 벽이 있으면 벽 앞까지 이동한다. 이동 거리가 0블록이어도 발동 시 항상 9초 쿨타임이 시작된다. | `distance=3` `cd=9` |
+| `S01` | Extra Layer | Stat | Gain 14 max HP. | `hp=14` |
+| `S02` | Stone Fist | Stat | Gain 2 base sword damage. | `attack=2` |
+| `S03` | Warm Up | Stat | Charge sword attacks 15% faster. | `haste=15` |
+| `S04` | Light Feet | Stat | Move 9% faster on the ground. | `speed=9` |
+| `S05` | Lucky Shard | Stat | Gain 20 percentage points of sword and arrow critical chance. | `crit=20` |
+| `S06` | Thick Soles | Stat | Reduce enemy knockback by 30%. | `resist=30` |
+| `S07` | Feather Armor | Stat | Take 20% less projectile damage. | `reduction=20` |
+| `S08` | Catch Your Breath | Stat | Out-of-combat regeneration begins after 3s instead of 5s. | `wait=3` |
+| `S09` | Small Fangs | Stat | Heal for 6% of enemy HP removed by attacks, arrows, augments, summons and damage over time. Overkill does not count. | `steal=6` |
+| `S10` | Second Step | Action | Gain 1 extra midair jump before landing. | `jumps=1` |
+| `S11` | Running Start | Action | Sprint 5 blocks on the ground before jumping to travel 2 extra blocks horizontally. | `sprint=5` `boost=2` |
+| `S12` | Quiet Aim | Action | Arrows fired while crouching deal 20% more damage after traveling at least 8 blocks. | `range=8` `bonus=20` |
+| `S13` | Primer | Action | Snowballs and fragments mark each enemy once per throw. Hit a marked target with a sword within 3s to consume the mark and heal 6 HP. | `window=3` `heal=6` |
+| `S14` | Long Stride | Action | Automatically climb one-block ledges. Stepping up grants 15% speed for 1.5s. Only the speed boost has a 5s cooldown. | `time=1.5` `speed=15` `cd=5` |
+| `S15` | Uppercut | Action | Deal 4 extra sword damage if the enemy’s feet are at least 1 blocks above yours. | `height=1` `damage=4` |
+| `S16` | Stomp | Action | Land after dropping at least 2 blocks to push enemies within 2 blocks back 1.5 blocks. Cooldown 5s. | `fall=2` `radius=2` `push=1.5` `cd=5` |
+| `S17` | Relay | Action | Alternate sword and bow hits within 4s to add 3 damage to the second hit. | `window=4` `damage=3` |
+| `S18` | First Snow | Passive | After 5s out of combat, your next sword or arrow hit slows the target by 20% for 1.5s. | `wait=5` `time=1.5` `slow=20` |
+| `S19` | Emergency Rations | Passive | At or below 35% HP, recover 12 HP over 3s. Cooldown 18s. | `threshold=35` `time=3` `heal=12` `cd=18` |
+| `S20` | Third Bell | Passive | Land 3 sword or arrow hits on one enemy within 5s to deal 7 bonus damage and reset that enemy’s count. A volley counts once per enemy. | `window=5` `hits=3` `damage=7` |
+| `S21` | Spare Change | Passive | Gain 4 shield when out-of-combat regeneration starts. Convert 50% of augment overhealing to shield. This shield caps at 10 and lasts 5s from the last gain. | `shield=4` `ratio=50` `cap=10` `time=5` |
+| `S22` | Rabbit Hole | Passive | Taking damage grants 18% movement speed for 1.5s. Cooldown 7s. | `time=1.5` `speed=18` `cd=7` |
+| `S23` | A Bite to Eat | Passive | Heal 9 HP on a kill or assist. Cooldown 3s. | `heal=9` `cd=3` |
+| `S24` | Walnut Shell | Passive | Taking enemy damage grants 9 shield for 4s. Cooldown 12s. | `time=4` `shield=9` `cd=12` |
+| `S25` | Lantern Fairy | Passive | Damaging an enemy heals you and the ally with the lowest HP percentage within 5 blocks for 4 each. Cooldown 6s. | `radius=5` `heal=4` `cd=6` |
+| `S26` | Snow Pouch | Modifier | Carry up to 3 snowballs and recover one every 4s. | `capacity=3` `interval=4` |
+| `S27` | Comet Trail | Modifier | Arrow hits outline the target for you and your allies for 2s. | `time=2` |
+| `S28` | Wool Coat | Modifier | Repeated hits from the same enemy within 2s deal 12% less damage. Each hit refreshes that attacker’s window. The reduction does not stack. | `window=2` `reduction=12` |
+| `S29` | Sticky Snow | Modifier | Snowballs hitting the ground slow enemies by 20% within 2 blocks for 2s. | `radius=2` `time=2` `slow=20` |
+| `S30` | Sidestep | Active | Dodge up to 3 blocks in your movement direction, or backward when still. Works in midair without invulnerability. By default walls stop you and even zero travel costs the 9s cooldown. | `distance=3` `cd=9` |
 
-## 골드
+## Gold
 
-32종
+32 augments
 
-| ID | 증강 | 유형 | 기본 효과 | 조절 키와 기본값 |
+| ID | Augment | Type | Effect | Defaults |
 | --- | --- | --- | --- | --- |
-| `G01` | 참나무 심장 | 능력치 | 최대 체력이 26 늘어나고 이동 속도가 4% 줄어든다. | `hp=26` `penalty=4` |
-| `G02` | 황금 박자 | 능력치 | 검 공격 충전 속도가 30% 빨라진다. | `haste=30` |
-| `G03` | 정곡 | 능력치 | 검과 화살의 치명타 확률이 30%p 오르고 치명타 피해 배율이 0.35 늘어난다. | `crit=30` `critBonus=0.35` |
-| `G04` | 따뜻한 손 | 능력치 | 자신이 발생시키는 회복량이 25% 늘어난다. 자신의 비전투 회복에도 적용된다. | `bonus=25` |
-| `G05` | 반 블록의 차이 | 능력치 | 검 사거리가 0.5블록 늘어나고 검 공격 속도가 10% 감소한다. 한 칸 너머와 함께 쓰면 남은 공격 속도에서 한 번 더 줄어든다. | `reach=0.5` `attackPenalty=10` |
-| `G06` | 솜털 망토 | 능력치 | 공중에서 받는 피해가 18% 줄고 공중에서 방향을 바꿀 때 가속도가 25% 증가한다. | `reduction=18` `control=25` |
-| `G07` | 묵직한 한 방 | 능력치 | 검 공격으로 적을 밀어내는 거리가 50% 늘어난다. | `bonus=50` |
-| `G08` | 구름 계단 | 기본 행동 | 착지 전 공중에서 2회 더 점프할 수 있다. | `jumps=2` |
-| `G09` | 착지 배달 | 기본 행동 | 2블록 이상 내려와 착지하면 작은 슬라임 한 마리가 나타나 6블록 안의 가장 가까운 적에게 한 번 뛰어들어 피해를 9 주고 사라진다. 수명 4초, 쿨타임 6초. | `fall=2` `radius=6` `damage=9` `time=4` `cd=6` |
-| `G10` | 민병대 | 자동 발동 | 라운드 시작, 부활 또는 마지막 체력 피해로부터 3초가 지나면 이동 속도가 30% 오른다. 체력이 깎이면 즉시 해제된다. 공격하거나 보호막만 깎이면 유지된다. | `wait=3` `speed=30` |
-| `G11` | 낮은 자세 | 기본 행동 | 1초간 웅크렸다가 2초 안에 검을 맞히면 추가 피해 7과 1초간 30% 둔화를 준다. 쿨타임 6초. | `charge=1` `window=2` `damage=7` `time=1` `slow=30` `cd=6` |
-| `G12` | 공중 저격 | 기본 행동 | 공중에서 쏜 화살이 명중하면 피해가 5 늘고 자신이 1블록 떠오른다. 동시에 여러 화살을 발사해도 상승은 한 번만 발동한다. 쿨타임 4초. | `damage=5` `lift=1` `cd=4` |
-| `G13` | 검 끝의 종소리 | 기본 행동 | 완전히 충전한 검 공격이 적중하면 자신과 반경 4블록 내 아군에게 3초간 보호막 6을 준다. 공격 쿨타임이 제거된 상태에서는 검 공격 3회 적중 시 발동한다. 두 경우 모두 쿨타임은 6초다. | `radius=4` `time=3` `shield=6` `hits=3` `cd=6` |
-| `G14` | 좁은 틈 | 기본 행동 | 두 발이 지면에 닿은 상태에서 질주를 멈추고 웅크리면 1초간 받는 피해가 40% 줄어든다. 쿨타임 7초. | `time=1` `reduction=40` `cd=7` |
-| `G15` | 되돌아온 겨울 | 기본 행동 | 눈덩이 원본이나 파편으로 맞힌 적마다 한 발당 활 표식 하나를 남긴다. 3초 안에 그 적에게 화살을 맞히면 활 표식을 소모해 피해를 6 더 주고 눈덩이 1개를 보유 한도까지 돌려받는다. 초과분은 사라지며 반환 후에도 빈칸이 남으면 충전 진행 시간을 유지한다. S13의 검 표식과 독립적으로 관리한다. | `window=3` `damage=6` `refund=1` |
-| `G16` | 나이테 | 자동 발동 | 처치 또는 어시스트 1회마다 최대 체력이 1씩 늘어난다. 증가량에 상한이 없으며 사망하거나 라운드가 바뀌어도 경기 종료까지 유지된다. | `hp=1` |
-| `G17` | 낙뢰 예보 | 자동 발동 | 같은 적에게 4초 안에 누적 피해 30을 주면 그 적의 현재 위치에 경고 파티클을 표시한다. 0.7초 뒤 표시한 지점에 번개가 떨어져 반경 2블록 내 적에게 피해를 10 준다. 쿨타임 8초. | `window=4` `threshold=30` `delay=0.7` `radius=2` `damage=10` `cd=8` |
-| `G18` | 마지막 단추 | 자동 발동 | 보호막이 없을 때 피해를 받아 체력이 40% 이하가 되면 4초간 보호막 16을 얻는다. 쿨타임 16초. | `threshold=40` `time=4` `shield=16` `cd=16` |
-| `G19` | 벌집 | 자동 발동 | 적에게 피해를 받으면 벌이 그 적에게 날아가 한 번 피해를 6 주고 사라진다. 소환수 관련 증강과 연계되며 양쪽 벌집이 서로 무한 발동하지 않도록 한다. 수명 3초, 쿨타임 5초. | `damage=6` `time=3` `cd=5` |
-| `G20` | 추격의 북소리 | 자동 발동 | 적의 체력을 절반 아래로 떨어뜨리면 자신과 반경 6블록 내 아군의 이동 속도가 3초간 25% 오른다. 쿨타임 8초. | `radius=6` `time=3` `speed=25` `cd=8` |
-| `G21` | 달빛 우물 | 자동 발동 | 적에게 준 누적 피해가 40에 도달할 때마다 자신의 발밑에 반경 3블록의 우물이 3초간 생긴다. 자신과 아군은 안에서 초당 체력을 4 회복한다. 쿨타임 8초. | `threshold=40` `radius=3` `time=3` `heal=4` `cd=8` |
-| `G22` | 유리 종 | 자동 발동 | 한 번의 공격으로 받는 피해가 감소 효과 적용 전 12 이상이면 반경 3블록 내 적에게 피해 6을 주고 2초간 25% 둔화시킨다. 무적으로 피해를 완전히 무시한 경우에는 발동하지 않는다. 쿨타임 9초. | `threshold=12` `radius=3` `damage=6` `time=2` `slow=25` `cd=9` |
-| `G23` | 추가 배당 | 자동 발동 | 검과 화살을 합쳐 네 번째 적중마다 확정 치명타가 발생한다. 원래 치명타로 판정된 공격이면 치명타 피해 배율이 0.4 더 오른다. | `critBonus=0.4` |
-| `G24` | 물수제비 | 자동 발동 | 화살이 두 번째로 적중할 때마다 피격 지점에서 5블록 안의 다른 적 한 명에게 피해의 60%가 튄다. 다른 적이 없으면 첫 대상에게 피해를 6 더 준다. 튕긴 화살은 다시 튕기지 않는다. 다중 화살은 한 번 발사해 적중하면 1회만 센다. | `radius=5` `ratio=60` `damage=6` |
-| `G25` | 눈사람의 팔 | 규칙 변형 | 눈덩이 또는 그 파편이 적에게 맞으면 추가 피해 5를 주고 그 자리에 2초간 반경 2블록의 눈보라를 만든다. 안의 적은 30% 느려진다. 원본과 파편을 합쳐 한 발당 적 한 명에게 한 번만 발동한다. | `damage=5` `time=2` `radius=2` `slow=30` |
-| `G26` | 조개 방패 | 규칙 변형 | 정면 피격 시 방패가 자동으로 펼쳐져 해당 공격부터 1초간 정면 피해가 60% 줄어든다. 후방 피격으로는 발동하지 않는다. 쿨타임 6초. | `time=1` `reduction=60` `cd=6` |
-| `G27` | 바람 깃 | 규칙 변형 | 화살이 30% 빠르게 날아가고 첫 적을 관통해 뒤쪽 적 한 명에게 피해의 60%를 준다. G24와 함께 보유하면 조건 충족 시 관통과 튕김이 모두 발생한다. 추가 투사체가 서로 무한히 생성되지 않도록 한다. | `speed=30` `ratio=60` |
-| `G28` | 벌꿀 장화 | 규칙 변형 | 질주하면 3초간 꿀 블록이 남는다. 적은 꿀에 달라붙고 1초간 25% 느려진다. 자신과 아군에게는 자유롭게 밟고 점프할 수 있는 벌집 블록으로 보이며 체력을 5 회복한다. 대상별 쿨타임 5초. | `time=3` `duration=1` `slow=25` `heal=5` `cd=5` |
-| `G29` | 진주 도약 | 액티브 | 재사용 가능한 엔더 진주를 던져 10블록 안의 안전한 착탄 지점으로 피해 없이 순간이동한다. 전장 경계 밖이거나 이동할 수 없는 위치라면 발동을 취소하고 쿨타임을 소모하지 않는다. 쿨타임 14초. | `range=10` `cd=14` |
-| `G30` | 얼음 칸막이 | 액티브 | 7블록 안의 지정한 지면에 폭 3블록, 높이 2블록의 얼음벽을 3초간 세운다. 벽은 파괴할 수 없고 투사체와 아군·적의 통과를 막는다. 기존 지형을 덮어쓰지 않는다. 쿨타임 16초. | `range=7` `time=3` `cd=16` |
-| `G31` | 화살비 | 자동 발동 | 화살이 적이나 지형에 맞으면 0.45초 뒤 반경 3블록에 15발이 세 차례로 나뉘어 떨어진다. 0.2초 간격으로 범위 안의 적에게 매번 피해를 4씩 준다. 지붕으로 피할 수 있다. 폭죽 전문가와 연계된다. 쿨타임 6초. | `radius=3` `arrows=15` `damage=4` `delay=0.45` `interval=0.2` `cd=6` |
-| `G32` | 마법 공학 | 기본 행동 | 검을 휘두르면 조준한 방향으로 12블록을 날아가는 검기를 발사한다. 처음 맞힌 적에게 검 공격력의 60%만큼 피해를 준다. 허공에서도 발동한다. 쿨타임 1.5초. | `range=12` `ratio=60` `cd=1.5` |
+| `G01` | Oak Heart | Stat | Gain 26 max HP and lose 4% movement speed. | `hp=26` `penalty=4` |
+| `G02` | Golden Rhythm | Stat | Charge sword attacks 30% faster. | `haste=30` |
+| `G03` | Bullseye | Stat | Add 30 percentage points to sword and arrow critical chance and 0.35 to the critical multiplier. | `crit=30` `critBonus=0.35` |
+| `G04` | Warm Hands | Stat | Increase all healing you produce by 25%, including your out-of-combat regeneration. | `bonus=25` |
+| `G05` | Half a Block | Stat | Gain 0.5 blocks of sword reach and lose 10% sword attack speed. P05 multiplies the remaining speed. | `reach=0.5` `attackPenalty=10` |
+| `G06` | Down Cloak | Stat | In midair take 18% less damage and gain 25% acceleration when changing direction. | `reduction=18` `control=25` |
+| `G07` | Heavy Blow | Stat | Increase sword knockback distance by 50%. | `bonus=50` |
+| `G08` | Cloud Steps | Action | Gain 2 extra midair jumps before landing. | `jumps=2` |
+| `G09` | Special Delivery | Action | Land after dropping 2 blocks to summon a slime for up to 4s. It leaps once at the closest enemy within 6 blocks for 9 damage. Cooldown 6s. | `fall=2` `radius=6` `damage=9` `time=4` `cd=6` |
+| `G10` | Homeguard | Passive | Move 30% faster 3s after round start, respawn or last HP loss. Losing HP ends the boost immediately. Attacking and shield-only damage keep it active. | `wait=3` `speed=30` |
+| `G11` | Low Stance | Action | Crouch for 1s and land a sword hit within 2s for 7 extra damage and a 30% slow lasting 1s. Cooldown 6s. | `charge=1` `window=2` `damage=7` `time=1` `slow=30` `cd=6` |
+| `G12` | Airborne Sniper | Action | Arrows fired in midair deal 5 bonus damage on hit and lift you 1 blocks once per volley. Cooldown 4s. | `damage=5` `lift=1` `cd=4` |
+| `G13` | Ringing Blade | Action | A fully charged sword hit grants you and allies within 4 blocks 6 shield for 3s. With charging disabled, trigger every 3 sword hits. Cooldown 6s. | `radius=4` `time=3` `shield=6` `hits=3` `cd=6` |
+| `G14` | Narrow Escape | Action | Stop sprinting and crouch on the ground to reduce incoming damage by 40% for 1s. Cooldown 7s. | `time=1` `reduction=40` `cd=7` |
+| `G15` | Winter Returns | Action | Snowballs and fragments mark each enemy once per throw, independently of S13. An arrow hit within 3s consumes the mark for 6 bonus damage and refunds 1 snowballs up to capacity. Partial refills preserve recharge progress. | `window=3` `damage=6` `refund=1` |
+| `G16` | Growth Rings | Passive | Gain 1 max HP per kill or assist. Growth is uncapped and persists across deaths and rounds until match end. | `hp=1` |
+| `G17` | Storm Forecast | Passive | Deal 30 damage to one enemy within 4s to mark their position. After 0.7s lightning deals 10 damage to enemies within 2 blocks of the mark. Cooldown 8s. | `window=4` `threshold=30` `delay=0.7` `radius=2` `damage=10` `cd=8` |
+| `G18` | Last Button | Passive | While unshielded, taking damage that leaves you at or below 40% HP grants 16 shield for 4s. Cooldown 16s. | `threshold=40` `time=4` `shield=16` `cd=16` |
+| `G19` | Beehive | Passive | When damaged by an enemy, summon a bee for up to 3s to sting the attacker once for 6 damage. Summon effects apply. Opposing hives cannot loop. Cooldown 5s. | `damage=6` `time=3` `cd=5` |
+| `G20` | Drums of Pursuit | Passive | Drop an enemy below half HP to give yourself and allies within 6 blocks 25% speed for 3s. Cooldown 8s. | `radius=6` `time=3` `speed=25` `cd=8` |
+| `G21` | Moonwell | Passive | Every 40 damage dealt creates a well at your feet for 3s. You and allies within 3 blocks heal 4 HP per second. Cooldown 8s. | `threshold=40` `radius=3` `time=3` `heal=4` `cd=8` |
+| `G22` | Glass Bell | Passive | A hit of at least 12 before reductions deals 6 damage to enemies within 3 blocks and slows them by 25% for 2s. Invulnerable hits do not trigger it. Cooldown 9s. | `threshold=12` `radius=3` `damage=6` `time=2` `slow=25` `cd=9` |
+| `G23` | Extra Dividend | Passive | Every fourth sword or arrow hit is a critical strike. A natural critical on that hit gains another 0.4 critical multiplier. | `critBonus=0.4` |
+| `G24` | Skipping Stone | Passive | Every second successful arrow volley bounces once for 60% damage to another enemy within 5 blocks, or adds 6 damage to the original target if alone. | `radius=5` `ratio=60` `damage=6` |
+| `G25` | Snowman’s Arm | Modifier | Snowball and fragment hits deal 5 extra damage and create a 2-block blizzard for 2s that slows by 30%. Once per enemy per throw. | `damage=5` `time=2` `radius=2` `slow=30` |
+| `G26` | Clamshell | Modifier | A frontal hit reduces frontal damage by 60% for 1s, including that hit. Rear hits cannot trigger it. Cooldown 6s. | `time=1` `reduction=60` `cd=6` |
+| `G27` | Wind Fletching | Modifier | Arrows fly 30% faster and pierce the first enemy to hit one more for 60% damage. Can also bounce with G24 without recursive projectiles. | `speed=30` `ratio=60` |
+| `G28` | Honey Boots | Modifier | Sprint to leave honey for 3s. Enemies stick and slow by 25% for 1s. You and allies see safe honeycomb, can jump freely and heal 5 HP. Cooldown 5s per target. | `time=3` `duration=1` `slow=25` `heal=5` `cd=5` |
+| `G29` | Pearl Leap | Active | Throw a reusable pearl to teleport without damage to a safe impact point within 10 blocks. Invalid or out-of-bounds destinations refund the 14s cooldown. | `range=10` `cd=14` |
+| `G30` | Ice Partition | Active | Target ground within 7 blocks to raise an unbreakable 3×2 wall for 3s. It blocks projectiles and both teams without replacing terrain. Cooldown 16s. | `range=7` `time=3` `cd=16` |
+| `G31` | Arrow Rain | Passive | After 0.45s, an arrow impact drops 15 arrows within 3 blocks in three waves spaced 0.2s apart. Each wave deals 4 damage. Roofs provide cover. Works with P32. Cooldown 6s. | `radius=3` `arrows=15` `damage=4` `delay=0.45` `interval=0.2` `cd=6` |
+| `G32` | Hextech Blade | Action | Swing even in empty air to fire a blade wave up to 12 blocks. The first enemy hit takes 60% of sword damage. Cooldown 1.5s. | `range=12` `ratio=60` `cd=1.5` |
 
-## 프리즘
+## Prism
 
-32종
+32 augments
 
-| ID | 증강 | 유형 | 기본 효과 | 조절 키와 기본값 |
+| ID | Augment | Type | Effect | Defaults |
 | --- | --- | --- | --- | --- |
-| `P01` | 거인의 심장 | 능력치 | 최대 체력이 45 늘고 검 공격력이 2 오른다. 몸이 무거워져 이동 속도가 8% 줄어든다. | `hp=45` `attack=2` `penalty=8` |
-| `P02` | 유리 왕관 | 능력치 | 주는 피해가 32% 늘고 받는 피해도 15% 늘어난다. | `bonus=32` `taken=15` |
-| `P03` | 붉은 주사위 | 능력치 | 검과 화살의 치명타 확률이 50%p 오르고 치명타 피해 배율이 0.25 늘어난다. | `crit=50` `critBonus=0.25` |
-| `P04` | 바람의 주인 | 능력치 | 이동 속도가 18% 오르고 자신에게 걸리는 둔화 지속 시간이 절반으로 줄어든다. | `speed=18` |
-| `P05` | 한 칸 너머 | 능력치 | 검 사거리가 1블록 늘어나고 검 공격 속도가 20% 감소한다. 3블록보다 먼 적을 검으로 치면 피해가 15% 늘어난다. | `reach=1` `distance=3` `bonus=15` `attackPenalty=20` |
-| `P06` | 푸른 맥박 | 능력치 | 적에게 준 실제 피해의 10%만큼 체력을 회복한다. 소환수·광역·지속 피해에도 적용된다. 전투 중에도 초당 최대 체력의 1%를 회복한다. | `steal=10` `regen=1` |
-| `P07` | 하늘 사다리 | 기본 행동 | 착지 전 공중에서 3회 더 점프할 수 있다. | `jumps=3` |
-| `P08` | 유성 착륙 | 기본 행동 | 2블록 이상 내려와 착지하면 반경 4블록 안의 적에게 내려온 높이 1블록당 피해를 3씩 준다. 최대 피해 30, 쿨타임 6초. | `fall=2` `radius=4` `damage=3` `cap=30` `cd=6` |
-| `P09` | 잔상 질주 | 기본 행동 | 지상에서 8블록을 연속 질주하면 3초 안에 맞힌 첫 검 공격을 잔상이 0.4초 뒤 피해 65%로 한 번 더 가한다. 잔상 공격에도 흡혈과 적중 효과가 적용되며 잔상이 또 다른 잔상을 만들 수는 없다. 쿨타임 5초. | `sprint=8` `window=3` `delay=0.4` `ratio=65` `cd=5` |
-| `P10` | 골목의 왕 | 기본 행동 | 벽에서 1블록 이내에 있는 적을 검으로 치면 피해를 8 더 주고 0.5초간 발을 묶는다. G30 얼음 칸막이로 만든 벽도 포함한다. 대상별 쿨타임 6초. | `range=1` `damage=8` `time=0.5` `cd=6` |
-| `P11` | 되감는 활시위 | 기본 행동 | 활을 끝까지 당겨 쏘면 화살이 첫 적중 지점이나 20블록 앞에서 자신에게 돌아온다. 관통 효과가 있으면 관통한 뒤 귀환한다. 발사와 귀환 시 같은 적을 각각 한 번 맞힐 수 있다. 귀환 시 원래 피해의 55%를 주며 흡혈과 적중 효과가 적용된다. 한 화살은 한 번만 귀환한다. | `range=20` `ratio=55` |
-| `P12` | 숨은 샘 | 기본 행동 | 1초간 제자리에서 웅크리면 4초 동안 반경 4블록 내 자신과 아군을 초당 6씩 회복하는 샘을 남긴다. 쿨타임 14초. | `charge=1` `time=4` `radius=4` `heal=6` `cd=14` |
-| `P13` | 눈길 개척자 | 기본 행동 | 눈덩이가 지나간 아래의 바닥이 4초간 미끄러운 얼음으로 변한 뒤 원래대로 돌아온다. 얼음길에서 자신과 아군은 35% 빨라지고 적은 25% 느려진다. 쿨타임 7초. | `time=4` `speed=35` `slow=25` `cd=7` |
-| `P14` | 불사조 | 자동 발동 | 치명적인 피해를 받으면 최대 체력의 40%로 부활하고 1초간 무적이 된다. 정규 라운드마다 1회, 연장전에서도 별도로 1회 발동한다. 발동 시 사망을 막는다. 처치·어시스트를 기록하거나 점수를 지급하지 않으며, 해당 보상 증강도 발동하지 않는다. | `hp=40` `time=1` |
-| `P15` | 번개 고리 | 자동 발동 | 같은 적에게 3초 안에 두 번 피해를 주면 그 적에게 낙뢰가 떨어진다. 전기가 5블록 이내의 다른 적 최대 두 명에게 차례로 튀며, 첫 대상과 연결된 적에게 각각 피해 8을 준다. 쿨타임 5초. | `window=3` `damage=8` `radius=5` `cd=5` |
-| `P16` | 눈사람 공방 | 자동 발동 | 적에게 누적 피해 35를 주면 6초간 눈사람을 소환한다. 눈사람은 1초마다 8블록 안의 가장 가까운 적에게 피해 4의 눈덩이를 던진다. 주인의 눈덩이 증강을 계승하지만 눈사람의 공격으로 새 눈사람을 소환할 수 없다. 쿨타임 12초. | `threshold=35` `time=6` `interval=1` `radius=8` `damage=4` `cd=12` |
-| `P17` | 금이 간 종 | 자동 발동 | 피해로 보호막이 깨지면 반경 3블록 내 적에게 피해 12를 준다. 다른 증강으로 얻은 보호막도 인정하며 시간 만료는 제외한다. 보호막 없이 교전에 진입하면 5초간 보호막 10을 얻는다. 두 효과의 쿨타임은 각각 10초다. | `radius=3` `damage=12` `time=5` `shield=10` `cd=10` |
-| `P18` | 홍수 경보 | 자동 발동 | 검 공격 적중 시 체력을 2 회복한다. 실제로 회복한 체력이 20 쌓일 때마다 반경 4블록 내 적에게 피해 10을 준다. 흡혈·자연 회복·아군에게 받은 회복을 포함하며 초과 회복과 부활에 따른 체력 복구는 제외한다. 파동 쿨타임 5초. | `heal=2` `threshold=20` `radius=4` `damage=10` `cd=5` |
-| `P19` | 가시 정원 | 자동 발동 | 적에게 받은 누적 피해가 25에 도달하면 발밑에 3초간 반경 3블록의 가시밭을 만든다. 적은 열매 덤불에 걸리며 초당 피해 5를 받고 20% 느려진다. 자신과 아군에게는 안전한 꽃밭으로 보인다. 쿨타임 9초. | `threshold=25` `time=3` `radius=3` `damage=5` `slow=20` `cd=9` |
-| `P20` | 겨울잠 | 자동 발동 | 피해를 주거나 받지 않고 3초를 보내면 즉시 체력을 12 회복하고 6초간 보호막 12를 얻는다. 교전당 한 번, 쿨타임 12초. | `wait=3` `heal=12` `time=6` `shield=12` `cd=12` |
-| `P21` | 깊은 광맥 | 자동 발동 | 검과 화살을 합쳐 10회 적중할 때마다 최대 체력이 2, 검과 화살의 피해가 0.5씩 증가한다. 두 증가량 모두 상한이 없다. 사망하거나 라운드가 바뀌어도 경기 종료까지 유지된다. | `hits=10` `hp=2` `attack=0.5` |
-| `P22` | 늑대의 약속 | 자동 발동 | 자신이나 6블록 안의 아군이 피해를 받아 체력 40% 아래로 내려가면 늑대가 그 대상을 5초간 지킨다. 받는 피해가 30% 줄고 초당 4씩 회복한다. 쿨타임 16초. | `radius=6` `threshold=40` `time=5` `reduction=30` `heal=4` `cd=16` |
-| `P23` | 해 질 녘 | 자동 발동 | 직접 공격 세 번마다 세 번째 적중 지점에 3초간 반경 3블록의 황혼 지대가 생긴다. 피해가 발생할 때마다 적 플레이어가 지대 안에 있으면 그 플레이어가 주는 모든 피해를 25% 줄인다. 검·화살·눈덩이·증강 추가 피해·지속 피해·소환수 피해에 적용하며 소환수는 주인의 현재 위치를 기준으로 한다. 쿨타임 7초. | `time=3` `radius=3` `reduction=25` `cd=7` |
-| `P24` | 태엽 풀린 검 | 규칙 변형 | 검 공격이 충전 대기 없이 발동하고 완전 충전 피해의 45%를 준다. 같은 적에게는 기본 0.25초마다 한 번 적중하며 사거리 증강을 얻으면 이 간격이 늘어난다. 공격 충전 속도 보너스는 절반만큼 검 피해에 더한다. 유효 적중에는 흡혈과 적중 효과가 적용된다. | `ratio=45` `interval=0.25` |
-| `P25` | 부채꼴 활 | 규칙 변형 | 화살 세 발을 부채꼴로 발사한다. 중앙 80%, 양옆 각각 45%로 한 적에게는 최대 125%의 피해를 준다. 귀환 피해 상한은 별도로 계산한다. 적중 횟수는 발사당 적마다 한 번만 센다. | `center=80` `side=45` `cap=125` |
-| `P26` | 한겨울 축제 | 규칙 변형 | 눈덩이가 처음 충돌하면 세 조각으로 분열한다. 조각은 처음 맞힌 적에게 피해 7과 1초간 35% 둔화를 준다. 한 적은 최대 두 조각까지 맞고 파편은 다시 분열하지 않는다. P16 눈사람의 눈덩이에도 적용한다. 별도 쿨타임은 없다. | `damage=7` `time=1` `slow=35` |
-| `P27` | 광부의 안전모 | 규칙 변형 | 최초 피격부터 4초간 다른 방어 증강의 피해 감소보다 먼저 피해의 35%를 막는다. 종료 시 안전모가 막은 피해 합계의 절반을 최대 15까지 5초간 보호막으로 얻는다. 보호막이 깨지면 P17과 연계할 수 있다. 쿨타임 15초. | `time=4` `reduction=35` `cap=15` `duration=5` `cd=15` |
-| `P28` | 메아리 갑옷 | 규칙 변형 | 피해 감소 적용 후 보호막이 흡수한 양과 실제 체력 감소량을 합쳐 그 18%를 4초간 저장한다. 최대 저장량은 18이다. 그 안에 검이나 화살을 적중시키면 저장량을 전부 소모해 그만큼 추가 피해를 준다. 별도 쿨타임은 없다. | `ratio=18` `time=4` `cap=18` |
-| `P29` | 어제의 나 | 액티브 | 정규 라운드 시작, 연장전 시작, 일반 부활 후 첫 3초간 사용할 수 없다. 현재 목숨과 라운드의 3초 전 위치로 돌아간다. 벽과 겹치면 가장 가까운 빈 공간으로 옮긴다. 경계 밖이면 불타며 피해를 받고, 바닥이 없으면 그대로 떨어진다. 현재 체력이 당시보다 낮으면 차이만큼 최대 30까지 복구한다. 증강 쿨타임은 되돌리지 않는다. 쿨타임 22초. | `heal=30` `cd=22` |
-| `P30` | 작은 일식 | 액티브 | 8블록 안에 반경 4블록의 소용돌이를 3초간 만든다. 매초 적을 중심으로 1블록 끌어당기고 피해 5를 준다. 아군은 제외한다. 쿨타임 21초. | `range=8` `radius=4` `push=1` `damage=5` `cd=21` |
-| `P31` | 기관총 | 규칙 변형 | 활을 당기는 동안 0.35초마다 최대 활 피해의 45%로 자동 발사한다. 손을 떼면 추가 발사 없이 멈춘다. 1초 이상 당긴 뒤 발사한 탄에는 되감는 활시위도 적용된다. | `cd=0.35` `ratio=45` |
-| `P32` | 폭죽 전문가 | 규칙 변형 | 화살이 폭죽으로 바뀌어 직격 피해는 원래의 80%가 된다. 탄마다 첫 충돌 시 반경 2.5블록의 적에게 원래 피해의 35%를 더 준다. 관통과 귀환 시 같은 탄은 다시 터지지 않는다. 화살비도 폭죽으로 바뀐다. | `direct=80` `splash=35` `radius=2.5` |
+| `P01` | Giant’s Heart | Stat | Gain 45 max HP and 2 sword damage. Lose 8% movement speed. | `hp=45` `attack=2` `penalty=8` |
+| `P02` | Glass Crown | Stat | Deal 32% more damage and take 15% more. | `bonus=32` `taken=15` |
+| `P03` | Red Dice | Stat | Add 50 percentage points to sword and arrow critical chance and 0.25 to the critical multiplier. | `crit=50` `critBonus=0.25` |
+| `P04` | Wind Master | Stat | Move 18% faster and halve the duration of slows on you. | `speed=18` |
+| `P05` | One Block Further | Stat | Gain 1 blocks of sword reach and lose 20% sword attack speed. Sword hits beyond 3 blocks deal 15% more damage. | `reach=1` `distance=3` `bonus=15` `attackPenalty=20` |
+| `P06` | Blue Pulse | Stat | Heal for 10% of enemy HP removed, including summon, area and periodic damage. Regenerate 1% max HP per second even in combat. | `steal=10` `regen=1` |
+| `P07` | Sky Ladder | Action | Gain 3 extra midair jumps before landing. | `jumps=3` |
+| `P08` | Meteor Landing | Action | Land after dropping at least 2 blocks to deal 3 damage per block fallen to enemies within 4 blocks, capped at 30. Cooldown 6s. | `fall=2` `radius=4` `damage=3` `cap=30` `cd=6` |
+| `P09` | Afterimage Sprint | Action | Sprint 8 blocks on the ground. Your first sword hit within 3s repeats after 0.4s for 65% damage with lifesteal and on-hit effects. Echoes cannot repeat. Cooldown 5s. | `sprint=8` `window=3` `delay=0.4` `ratio=65` `cd=5` |
+| `P10` | Alley King | Action | Sword hits within 1 blocks of a wall, including G30, deal 8 extra damage and root the target for 0.5s. Cooldown 6s per target. | `range=1` `damage=8` `time=0.5` `cd=6` |
+| `P11` | Rewinding Bowstring | Action | Fully drawn arrows return to you on hit or at 20 blocks, after piercing if applicable. Each arrow hits an enemy once each way. Its single return deals 55% damage with lifesteal and on-hit effects. | `range=20` `ratio=55` |
+| `P12` | Hidden Spring | Action | Crouch in place for 1s to leave a spring for 4s. You and allies within 4 blocks heal 6 HP per second. Cooldown 14s. | `charge=1` `time=4` `radius=4` `heal=6` `cd=14` |
+| `P13` | Snow Trail | Action | Ground beneath snowballs turns to slippery ice for 4s before reverting. You and allies move 35% faster on it and enemies slow by 25%. Cooldown 7s. | `time=4` `speed=35` `slow=25` `cd=7` |
+| `P14` | Phoenix | Passive | Once per round and once separately in overtime, prevent lethal damage, restore 40% max HP and gain invulnerability for 1s. No death, kill, assist, score or corresponding rewards occur. | `hp=40` `time=1` |
+| `P15` | Chain Lightning | Passive | Damage one enemy twice within 3s to strike them with lightning. Chain to up to two more enemies within 5 blocks per hop. Deal 8 damage to each. Cooldown 5s. | `window=3` `damage=8` `radius=5` `cd=5` |
+| `P16` | Snow Workshop | Passive | After dealing 35 damage summon a snowman for 6s. Every 1s it fires a 4-damage snowball at the nearest enemy within 8 blocks. It inherits snowball augments and cannot summon another snowman. Cooldown 12s. | `threshold=35` `time=6` `interval=1` `radius=8` `damage=4` `cd=12` |
+| `P17` | Cracked Bell | Passive | Damage breaking any shield deals 12 damage to enemies within 3 blocks. Expiration does not count. Entering combat unshielded grants 10 shield for 5s. Each effect has a separate 10s cooldown. | `radius=3` `damage=12` `time=5` `shield=10` `cd=10` |
+| `P18` | Flood Warning | Passive | Sword hits heal 2 HP. Every 20 HP actually restored emits a 10-damage wave within 4 blocks. Includes lifesteal, regeneration and allied healing. Excludes overhealing and respawn. Wave cooldown 5s. | `heal=2` `threshold=20` `radius=4` `damage=10` `cd=5` |
+| `P19` | Thorn Garden | Passive | After taking 25 enemy damage create a berry patch for 3s within 3 blocks. It traps enemies, deals 5 damage per second and slows by 20%. Allies and the owner see safe flowers. Cooldown 9s. | `threshold=25` `time=3` `radius=3` `damage=5` `slow=20` `cd=9` |
+| `P20` | Hibernation | Passive | After 3s without dealing or taking damage, heal 12 HP and gain 12 shield for 6s. Once per engagement. Cooldown 12s. | `wait=3` `heal=12` `time=6` `shield=12` `cd=12` |
+| `P21` | Deep Vein | Passive | Every 10 sword or arrow hits grant 2 max HP and 0.5 sword and arrow damage. Growth is uncapped and persists across deaths and rounds until match end. | `hits=10` `hp=2` `attack=0.5` |
+| `P22` | Wolf’s Promise | Passive | When damage drops you or an ally within 6 blocks below 40% HP, a wolf guards that player for 5s, reducing damage by 30% and healing 4 HP per second. Cooldown 16s. | `radius=6` `threshold=40` `time=5` `reduction=30` `heal=4` `cd=16` |
+| `P23` | Dusk | Passive | Every third direct hit creates a 3-block zone for 3s. Enemies inside deal 25% less damage from all sources, including ongoing effects. Check the owner’s position at damage time for summons. Cooldown 7s. | `time=3` `radius=3` `reduction=25` `cd=7` |
+| `P24` | Unwound Sword | Modifier | Skip charging and deal 45% of full sword damage. The base interval of 0.25s per enemy increases with reach cards. Half of positive attack speed bonuses apply to damage. Lifesteal and on-hit effects still apply. | `ratio=45` `interval=0.25` |
+| `P25` | Fan Bow | Modifier | Fire three arrows for 80% in the center and 45% on each side. Cap damage at 125% per enemy with a separate return cap. Count one hit per enemy per volley. | `center=80` `side=45` `cap=125` |
+| `P26` | Midwinter Festival | Modifier | Snowballs split once into three fragments on impact. Each fragment hits one enemy for 7 damage and slows by 35% for 1s. At most two fragments hit each enemy. Applies to P16. No cooldown. | `damage=7` `time=1` `slow=35` |
+| `P27` | Miner’s Helmet | Modifier | From the first hit, block 35% of damage before other defensive augments for 4s. Then gain half the blocked amount as shield for 5s, capped at 15. Works with P17. Cooldown 15s. | `time=4` `reduction=35` `cap=15` `duration=5` `cd=15` |
+| `P28` | Echo Armor | Modifier | Store 18% of post-mitigation shield and HP loss for 4s, capped at 18. Your next sword or arrow hit spends it all as bonus damage. No cooldown. | `ratio=18` `time=4` `cap=18` |
+| `P29` | Yesterday’s Self | Active | Locked for 3s after round start, overtime start or respawn. Return to your position 3s ago in this life, correcting walls to the nearest open space. Border fire and falls still apply. Restore up to 30 lost HP without rewinding cooldowns. Cooldown 22s. | `heal=30` `cd=22` |
+| `P30` | Little Eclipse | Active | Create a vortex within 8 blocks for 3s. Each second pull enemies within 4 blocks inward by 1 blocks and deal 5 damage. Allies are immune. Cooldown 21s. | `range=8` `radius=4` `push=1` `damage=5` `cd=21` |
+| `P31` | Machine Gun | Modifier | Hold the bow to fire every 0.35s for 45% of maximum bow damage. Releasing fires no extra shot. Shots after 1s can trigger P11. | `cd=0.35` `ratio=45` |
+| `P32` | Fireworks Expert | Modifier | Replace arrows with fireworks dealing 80% direct damage. The first collision adds 35% damage within 2.5 blocks, once per projectile even when piercing or returning. Applies to G31. | `direct=80` `splash=35` `radius=2.5` |
 
-## 경기 설정
+## Match settings
 
-`config.yml`에는 정수를 쓴다. 선택형 항목은 값 옆에 표시되는 번호를 사용한다. 등급 확률 세 값의 합은 100이어야 한다.
+Use integers in `config.yml`. Grade probabilities must sum to 100.
 
-| 키 | 항목 | 기본값 | 허용 범위 또는 선택지 |
+| Key | Setting | Default | Range or choices |
 | --- | --- | --- | --- |
-| `rounds` | 라운드 | `7` (7회) | 1–50회 |
-| `round-seconds` | 라운드 시간 | `90` (90초) | 10–600초 |
-| `first-picks` | 첫 라운드 선택 | `2` (2개) | 1–10개 |
-| `next-picks` | 다음 라운드 선택 | `1` (1개) | 0–5개 |
-| `pick-seconds` | 선택 시간 | `15` (15초) | 3–120초 |
-| `cap` | 증강 총 보유 상한 | `0` (제한 없음) | 0 제한 없음, 1–94개 |
-| `silver` | 실버 | `35` (35%) | 0–100% |
-| `gold` | 골드 | `45` (45%) | 0–100% |
-| `prism` | 프리즘 | `20` (20%) | 0–100% |
-| `inactive` | 미선택 시 | `0` (후보 중 무작위) | 0 후보 중 무작위 / 1 왼쪽부터 선택 |
-| `teams` | 팀 수 | `0` (개인전) | 0 개인전, 2–16팀 |
-| `team-mode` | 팀 배정 | `0` (자유 선택) | 0 자유 선택 / 1 균등 자동 / 2 호스트 지정 |
-| `unbalanced` | 인원 불균형 | `0` (비허용) | 0 비허용 / 1 허용 |
-| `team-size` | 팀별 정원 | `16` (16명) | 1–16명 |
-| `max-players` | 최대 인원 | `16` (16명) | 2–16명 |
-| `arena` | 전장 지름 | `0` (인원별 자동) | 0 인원별 자동 / 1 32 블록 / 2 48 블록 / 3 64 블록 / 4 80 블록 |
-| `shrink` | 연장전 축소 시간 | `60` (60초) | 5–300초 |
-| `tie` | 동시 탈락 | `0` (동시 탈락자 재대결) | 0 동시 탈락자 재대결 / 1 공동 우승 / 2 정규 처치 수 |
-| `weaken-first` | 피해 계산 | `0` (공격자 약화 우선) | 0 공격자 약화 우선 / 1 방어자 감소 우선 |
-| `kit` | 장비 | `0` (철검 · 가죽) | 0 철검 · 가죽 / 1 철검 · 철 / 2 다이아몬드 |
-| `armor` | 기본 방어 | `0` (외형만 사용) | 0 외형만 사용 / 1 고정 10% / 2 장비 방어 공식 |
-| `immunity` | 피격 무적 | `0` (공격자별) | 0 공격자별 / 1 공유 / 2 없음 |
-| `hit-ticks` | 피격 무적 시간 | `5` (0.25초) | 0–20틱 |
-| `dash` | 옆걸음 충돌 | `0` (가능한 거리 · 쿨타임 유지) | 0 가능한 거리 · 쿨타임 유지 / 1 불가 시 쿨타임 면제 / 2 막히면 취소 · 면제 / 3 막히면 취소 · 쿨타임 유지 |
-| `rewind` | 시간 복귀 위치 | `0` (원위치 · 벽만 보정) | 0 원위치 · 벽만 보정 / 1 안전한 지점 / 2 위험 시 취소 / 3 위험 시 체력만 |
-| `rewind-lock` | 시간 복귀 준비 | `3` (3초) | 0–30초 |
-| `health` | 기본 체력 | `100` | 10–500 |
-| `sword` | 검 공격력 | `12` | 1–100 |
-| `arrow` | 활 최대 피해 | `12` | 1–100 |
-| `respawn` | 부활 대기 | `3` (3초) | 1–30초 |
-| `protection` | 부활 무적 | `3` (3초) | 0–30초 |
-| `kill` | 처치 점수 | `3` (3점) | 1–20점 |
-| `assist` | 도움 점수 | `1` (1점) | 0–20점 |
-| `countdown` | 시작 대기 | `5` (5초) | 1–20초 |
-| `trace` | 상세 전투 기록 | `0` (끔) | 0 끔 / 1 켬 |
-| `border-damage` | 경계 밖 피해 · 0.5초당 | `9` (9%) | 1–100% |
+| `rounds` | Rounds | `7` | 1–50 |
+| `round-seconds` | Round length (seconds) | `90` | 10–600 |
+| `first-picks` | First-round picks | `2` | 1–10 |
+| `next-picks` | Picks per later round | `1` | 0–5 |
+| `pick-seconds` | Time per pick (seconds) | `15` | 3–120 |
+| `cap` | Augment limit | `0` | 0 unlimited, 1–94 |
+| `silver` | Silver chance (%) | `35` | 0–100 |
+| `gold` | Gold chance (%) | `45` | 0–100 |
+| `prism` | Prism chance (%) | `20` | 0–100 |
+| `inactive` | Pick timeout | `0` (Random candidate) | 0 Random candidate / 1 Leftmost candidate |
+| `teams` | Teams | `0` | 0 free-for-all, 2–16 teams |
+| `team-mode` | Assignment | `0` (Player choice) | 0 Player choice / 1 Balanced random / 2 Host assignment |
+| `unbalanced` | Uneven teams | `0` (Disallow) | 0 Disallow / 1 Allow |
+| `team-size` | Players per team | `16` | 1–16 |
+| `max-players` | Player limit | `16` | 2–16 |
+| `arena` | Arena width | `0` (By player count) | 0 By player count / 1 32 blocks / 2 48 blocks / 3 64 blocks / 4 80 blocks |
+| `shrink` | Overtime shrink time (seconds) | `60` | 5–300 |
+| `tie` | Simultaneous elimination | `0` (Rematch survivors) | 0 Rematch survivors / 1 Shared win / 2 Regulation kills |
+| `weaken-first` | Damage order | `0` (Attacker weakening first) | 0 Attacker weakening first / 1 Defender reduction first |
+| `kit` | Loadout | `0` (Iron sword and leather) | 0 Iron sword and leather / 1 Iron sword and iron armor / 2 Diamond |
+| `armor` | Base armor | `0` (Cosmetic) | 0 Cosmetic / 1 Flat 10% / 2 Equipment formula |
+| `immunity` | Hit immunity | `0` (Per attacker) | 0 Per attacker / 1 Shared / 2 None |
+| `hit-ticks` | Hit immunity (ticks) | `5` | 0–20 |
+| `dash` | Dash collision | `0` (Travel as far as possible and spend cooldown) | 0 Travel as far as possible and spend cooldown / 1 Refund if unable to move / 2 Cancel and refund on obstruction / 3 Cancel and spend cooldown on obstruction |
+| `rewind` | Rewind destination | `0` (Correct walls only) | 0 Correct walls only / 1 Find safe ground / 2 Cancel if unsafe / 3 Restore HP only if unsafe |
+| `rewind-lock` | Rewind lock (seconds) | `3` | 0–30 |
+| `health` | Starting HP | `100` | 10–500 |
+| `sword` | Sword damage | `12` | 1–100 |
+| `arrow` | Maximum bow damage | `12` | 1–100 |
+| `respawn` | Respawn delay (seconds) | `3` | 1–30 |
+| `protection` | Spawn protection (seconds) | `3` | 0–30 |
+| `kill` | Points per kill | `3` | 1–20 |
+| `assist` | Points per assist | `1` | 0–20 |
+| `countdown` | Countdown (seconds) | `5` | 1–20 |
+| `trace` | Detailed combat log | `0` (Off) | 0 Off / 1 On |
+| `border-damage` | Border damage (% max HP per half second) | `9` | 1–100 |

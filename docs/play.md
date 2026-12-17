@@ -1,54 +1,56 @@
-# 플레이와 운영
+# Player and host guide
 
-[목차](README.md) · [전체 카드와 설정](reference.md) · [수치 계산](balance.md)
+**English** · [한국어](ko/play.md)
 
-## 설치
+[Guides](README.md) · [Card IDs and settings](reference.md) · [Balance](balance.md)
 
-Paper 1.21.11과 Java 21을 준비한다. 게임 서버 운영자가 [Minecraft 이용 약관](https://www.minecraft.net/ko-kr/eula)을 확인하고 동의한 환경에서 사용한다. 플러그인 JAR은 서버가 멈춘 상태에서 `plugins/`에 둔다. 서버를 시작하고 준비 완료 메시지를 확인한다. 첫 경기 때 전용 월드를 만드는 동안 잠시 지연될 수 있다.
+## Installation and permissions
 
-- 일반 플레이어에게 `brawl.play`가 기본으로 주어진다. `/ab`, `/난투`, `/augmentbrawl`로 메뉴를 연다.
-- `brawl.host`는 경기 설정, 팀 배정, 시작과 종료를 맡는다. `brawl.admin`은 호스트 권한에 더해 연습과 수치 재적용을 할 수 있다. 두 권한의 기본 대상은 OP다.
-- 정상 경기 시작 후에는 중간 참가를 받지 않는다. `/ab leave` 또는 연결 종료 후 같은 경기에 다시 참가할 수 없다. 퇴장하면 경기 전 상태를 복원한다. 복원에 실패하면 경기 밖에서 `/ab restore`를 실행한다.
+Use Paper 1.21.11 and Java 21 on a server whose operator has accepted the [Minecraft EULA](https://www.minecraft.net/eula). Stop the server before putting the JAR in `plugins/`. Start Paper and check the ready message. Creating the arena world can delay the first match.
 
-## 첫 경기
+- Players have `brawl.play` by default. Open the menu with `/ab` or `/augmentbrawl`.
+- `brawl.host` controls settings, team assignments, starts and stops. `brawl.admin` also allows practice and configuration reloads. Both default to operators.
+- A running regular match is closed to new entrants. Leaving with `/ab leave` or disconnecting ends participation for that match. If automatic restoration fails, run `/ab restore` outside the match.
 
-| 상황 | 순서 |
+## First match
+
+| Mode | Steps |
 | --- | --- |
-| 1인 연습 | 대기실에 다른 참가자가 없을 때 관리자가 `/ab practice`를 입력한다. 1회 선택 후 정지한 상대와 최대 600초 동안 연습한다. |
-| 3인 개인전 | `/ab set teams 0` 다음 세 명이 각각 `/ab join`을 실행한다. 호스트가 `/ab start`를 입력하면 모두 서로 적이다. |
-| 2대2 | `/ab set teams 2` → 모두 `/ab join` → 각자 `/ab team 1` 또는 `/ab team 2` → `/ab start` |
-| 1대3 | 팀 수를 2로 지정하고 `/ab set unbalanced 1`을 켠 뒤 각 팀에 최소 한 명씩 배정한다. |
-| 호스트가 팀 지정 | `/ab set team-mode 2` 후 `/ab assign 플레이어 1`을 사용한다. `/ab shuffle`은 참가자를 균등하게 섞고 지정 상태로 고정한다. |
-| 경기 상태 확인과 중단 | `/ab status`로 확인하고, 호스트가 `/ab stop`으로 중단한다. 연습과 수동 중단은 정규 통계에 포함되지 않는다. |
+| Solo practice | In an empty lobby, an admin runs `/ab practice`. Pick once and try attacks against a stationary target for up to 600 seconds. |
+| Three-way free-for-all | Set `/ab set teams 0`. All three run `/ab join`. The host runs `/ab start`. |
+| Two vs two | `/ab set teams 2` → everyone joins → `/ab team 1` or `/ab team 2` → `/ab start` |
+| One vs three | Use two teams and `/ab set unbalanced 1`. Assign at least one player to each team. |
+| Host assignment | `/ab set team-mode 2` then `/ab assign PlayerName 1`. Use `/ab shuffle` to balance and lock assignments. |
+| Check or end | `/ab status` reports the state. Hosts can use `/ab stop`. Practice and aborted matches stay out of regular statistics. |
 
-선택 중에는 각 카드 아래의 다시 뽑기 버튼을 사용한다. 전투에서는 검과 활, 눈덩이로 싸운다. 기본 키 배치에서 `F`와 `Shift+F`가 각각 획득 순서상의 액티브 1번과 2번이다. 공중 점프가 있으면 점프 키를 공중에서 다시 누른다. 보유 카드는 `/ab list` 또는 아홉 번째 칸의 별 우클릭으로 확인한다.
+Use the button below a card to reroll its slot. Fight with sword, bow and snowballs. By default `F` and `Shift+F` trigger active cards in acquisition order. Press jump again in midair to spend extra jumps. Check your build with `/ab list` or right-click the star in slot nine.
 
-## 바로 시험할 조합
+## Practice drills
 
-연습 전투가 시작된 뒤 한 줄씩 실행한다. 같은 카드를 이미 골랐다면 해당 줄은 건너뛴다. 실험을 분리하려면 `/ab stop` 후 다시 `/ab practice`를 실행한다.
+Run each command separately after combat starts. Skip cards already owned. Use `/ab stop` and `/ab practice` to isolate a new test.
 
-| 실험 | 지급 명령 | 관찰할 동작 |
+| Test | Commands | Expected result |
 | --- | --- | --- |
-| 귀환 | `/ab give P11` | 완전히 당긴 활을 빈 공간에 쏘면 20블록에서 돌아온다. 적중 후 다음 발을 계속 쏠 수 있다. |
-| 연사 시야 | `/ab give P31`, `/ab give P25`, `/ab give P32` | 활을 누르고 있다가 놓는다. 발사자는 중앙이 비고 옆 사람에게는 폭죽이 보인다. 쏜 뒤 고개를 돌렸을 때도 확인한다. |
-| 착지 | `/ab give S10`, `/ab give P08` | 높이 2블록 이상 내려와 착지하면 반경 4블록 안에 피해를 준다. 높이당 3, 최대 30, 쿨타임 6초다. |
-| 무피해 이동 | `/ab give G10` | 출전·부활·체력 피해 후 3초를 기다린다. 이동 속도 30% 증가가 공격하거나 보호막만 소모할 때 유지된다. |
-| 지형 | `/ab give P13`, `/ab give G28` | 눈덩이 경로는 실제 얼음이 됐다가 4초 후 복구된다. 질주로 남긴 꿀은 3초간 유지된다. 상대가 있는 연습에서 적과 아군의 점프 차이를 본다. |
-| 사거리 | `/ab give G05`, `/ab give P05` | 4.5블록 사거리와 느려진 검 충전을 확인한다. `/ab give P24`를 추가하면 대상별 재적중 간격이 바뀐다. |
+| Return | `/ab give P11` | A fully drawn arrow returns after 20 blocks in open space. Fire again after a hit. |
+| Sightline | `/ab give P31`, `/ab give P25`, `/ab give P32` | Hold and release the bow. Check the clear center and a second player’s fireworks view, then turn after firing. |
+| Landing | `/ab give S10`, `/ab give P08` | Drop at least two blocks. Enemies within four blocks take three damage per block, up to 30. Cooldown is six seconds. |
+| Speed | `/ab give G10` | Wait three seconds after spawning or losing HP. Attacking or losing only shield retains the 30% speed boost. |
+| Terrain | `/ab give P13`, `/ab give G28` | Snowball paths freeze for four seconds. Sprinting leaves honey for three seconds. Compare allied and hostile jumps. |
+| Reach | `/ab give G05`, `/ab give P05` | Check 4.5-block reach and slower charging. Add `/ab give P24` to test the interval per enemy. |
 
-여러 명이 연습할 때는 `/ab give 플레이어 G31`처럼 대상을 지정할 수 있다. 정지한 상대는 먼저 공격하지 않으므로 피격 발동 카드와 아군 보호는 다인 환경에서 확인한다.
+Use `/ab give PlayerName G31` to target another player. The stationary target never initiates an attack. Test damage reactions and friendly protection with other players.
 
-## 화면과 소리
+## Display and sound
 
-내 체력은 하트 10칸과 숫자로 표시한다. 파란 ◆는 보호막이다. 시야가 닿는 24블록 안의 상대와 연습 표적 머리 위에서 체력과 짧은 노란 피해 잔상을 볼 수 있다. 보호막만 깎이면 체력 잔상이 생기지 않는다.
+Ten hearts and a number show HP. Blue diamonds indicate shields. Visible opponents and practice targets within 24 blocks have overhead bars with a short yellow trail for lost HP. Shield damage alone leaves no trail.
 
-전용 팩을 적용하면 체력 위에 증강 아이콘과 남은 초가 나온다. 준비가 끝나면 같은 자리에 밝은 아이콘이 남는다. 10칸을 넘으면 3초마다 페이지가 바뀐다. 대상별 제한이나 다음 라운드까지 기다려야 하는 효과는 `/ab list`에서도 확인한다.
+With the pack, cooldown icons above the hearts show seconds remaining and brighten in place when ready. More than ten icons rotate pages every three seconds. See `/ab list` for target-specific limits and effects waiting for another round.
 
-자신의 발사 이펙트만 조준선 부근에서 자동으로 줄어든다. `/ab fx`는 여기에 더해 전체 연출의 밀도를 바꾼다. `/ab sound 35`는 개인 효과음을 35%로, `/ab sound 0`은 음소거로 바꾼다. `/ab sound 100`으로 되돌린다.
+Your own shot particles thin out near the crosshair automatically. `/ab fx` adjusts general effect density. `/ab sound 35` sets volume to 35%, `/ab sound 0` mutes effects and `/ab sound 100` restores them.
 
-## 리소스팩
+## Resource pack
 
-`AugmentBrawl-Icons-1.8.3.zip`을 게임 클라이언트가 접근할 수 있는 곳에 둔다. 외부 주소의 경로와 팩 ID가 아래와 일치해야 한다. 아래 주소는 예시이므로 실제 제공 주소로 교체한다. SHA-1은 배포하는 ZIP으로 다시 계산한다.
+Host `AugmentBrawl-Icons-1.8.3.zip` where clients can reach it. Replace the example host in `server.properties`, keep the path and pack ID, and calculate SHA-1 from the actual ZIP.
 
 ```properties
 resource-pack=https://example.org/augmentbrawl/icons.zip
@@ -57,6 +59,6 @@ resource-pack-sha1=70e9e9c05c9ca4283980e7f909cae3507a51cf05
 require-resource-pack=false
 ```
 
-`server.properties`를 변경하면 서버를 재시작한다. 로컬 전용으로 `server-ip=127.0.0.1`일 때는 `http://127.0.0.1:25566/augmentbrawl/icons.zip`을 쓰면 플러그인이 제공한다. 외부 접속자는 각자의 루프백으로 연결되므로 이 방식을 쓸 수 없다.
+Restart after editing `server.properties`. For local play with `server-ip=127.0.0.1` the plugin serves `http://127.0.0.1:25566/augmentbrawl/icons.zip`. Remote clients need an externally reachable host.
 
-팩을 거절하면 기본 아이콘으로 플레이한다. 적용에 성공하면 `/ab icons`로 전환할 수 있다. 다운로드 문제가 있으면 제공한 ZIP이 JAR 안의 `brawl-icons.zip`과 같은지 확인한다.
+Declining the pack keeps vanilla icons. After a successful download, toggle the custom set with `/ab icons`. For download problems, compare the hosted ZIP with `brawl-icons.zip` inside the JAR.

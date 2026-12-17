@@ -1,0 +1,133 @@
+S01|Extra Layer|Gain {hp} max HP.
+S02|Stone Fist|Gain {attack} base sword damage.
+S03|Warm Up|Charge sword attacks {haste}% faster.
+S04|Light Feet|Move {speed}% faster on the ground.
+S05|Lucky Shard|Gain {crit} percentage points of sword and arrow critical chance.
+S06|Thick Soles|Reduce enemy knockback by {resist}%.
+S07|Feather Armor|Take {reduction}% less projectile damage.
+S08|Catch Your Breath|Out-of-combat regeneration begins after {wait}s instead of 5s.
+S09|Small Fangs|Heal for {steal}% of enemy HP removed by attacks, arrows, augments, summons and damage over time. Overkill does not count.
+S10|Second Step|Gain {jumps} extra midair jump before landing.
+S11|Running Start|Sprint {sprint} blocks on the ground before jumping to travel {boost} extra blocks horizontally.
+S12|Quiet Aim|Arrows fired while crouching deal {bonus}% more damage after traveling at least {range} blocks.
+S13|Primer|Snowballs and fragments mark each enemy once per throw. Hit a marked target with a sword within {window}s to consume the mark and heal {heal} HP.
+S14|Long Stride|Automatically climb one-block ledges. Stepping up grants {speed}% speed for {time}s. Only the speed boost has a {cd}s cooldown.
+S15|Uppercut|Deal {damage} extra sword damage if the enemy’s feet are at least {height} blocks above yours.
+S16|Stomp|Land after dropping at least {fall} blocks to push enemies within {radius} blocks back {push} blocks. Cooldown {cd}s.
+S17|Relay|Alternate sword and bow hits within {window}s to add {damage} damage to the second hit.
+S18|First Snow|After {wait}s out of combat, your next sword or arrow hit slows the target by {slow}% for {time}s.
+S19|Emergency Rations|At or below {threshold}% HP, recover {heal} HP over {time}s. Cooldown {cd}s.
+S20|Third Bell|Land {hits} sword or arrow hits on one enemy within {window}s to deal {damage} bonus damage and reset that enemy’s count. A volley counts once per enemy.
+S21|Spare Change|Gain {shield} shield when out-of-combat regeneration starts. Convert {ratio}% of augment overhealing to shield. This shield caps at {cap} and lasts {time}s from the last gain.
+S22|Rabbit Hole|Taking damage grants {speed}% movement speed for {time}s. Cooldown {cd}s.
+S23|A Bite to Eat|Heal {heal} HP on a kill or assist. Cooldown {cd}s.
+S24|Walnut Shell|Taking enemy damage grants {shield} shield for {time}s. Cooldown {cd}s.
+S25|Lantern Fairy|Damaging an enemy heals you and the ally with the lowest HP percentage within {radius} blocks for {heal} each. Cooldown {cd}s.
+S26|Snow Pouch|Carry up to {capacity} snowballs and recover one every {interval}s.
+S27|Comet Trail|Arrow hits outline the target for you and your allies for {time}s.
+S28|Wool Coat|Repeated hits from the same enemy within {window}s deal {reduction}% less damage. Each hit refreshes that attacker’s window. The reduction does not stack.
+S29|Sticky Snow|Snowballs hitting the ground slow enemies by {slow}% within {radius} blocks for {time}s.
+S30|Sidestep|Dodge up to {distance} blocks in your movement direction, or backward when still. Works in midair without invulnerability. By default walls stop you and even zero travel costs the {cd}s cooldown.
+
+G01|Oak Heart|Gain {hp} max HP and lose {penalty}% movement speed.
+G02|Golden Rhythm|Charge sword attacks {haste}% faster.
+G03|Bullseye|Add {crit} percentage points to sword and arrow critical chance and {critBonus} to the critical multiplier.
+G04|Warm Hands|Increase all healing you produce by {bonus}%, including your out-of-combat regeneration.
+G05|Half a Block|Gain {reach} blocks of sword reach and lose {attackPenalty}% sword attack speed. P05 multiplies the remaining speed.
+G06|Down Cloak|In midair take {reduction}% less damage and gain {control}% acceleration when changing direction.
+G07|Heavy Blow|Increase sword knockback distance by {bonus}%.
+G08|Cloud Steps|Gain {jumps} extra midair jumps before landing.
+G09|Special Delivery|Land after dropping {fall} blocks to summon a slime for up to {time}s. It leaps once at the closest enemy within {radius} blocks for {damage} damage. Cooldown {cd}s.
+G10|Homeguard|Move {speed}% faster {wait}s after round start, respawn or last HP loss. Losing HP ends the boost immediately. Attacking and shield-only damage keep it active.
+G11|Low Stance|Crouch for {charge}s and land a sword hit within {window}s for {damage} extra damage and a {slow}% slow lasting {time}s. Cooldown {cd}s.
+G12|Airborne Sniper|Arrows fired in midair deal {damage} bonus damage on hit and lift you {lift} blocks once per volley. Cooldown {cd}s.
+G13|Ringing Blade|A fully charged sword hit grants you and allies within {radius} blocks {shield} shield for {time}s. With charging disabled, trigger every {hits} sword hits. Cooldown {cd}s.
+G14|Narrow Escape|Stop sprinting and crouch on the ground to reduce incoming damage by {reduction}% for {time}s. Cooldown {cd}s.
+G15|Winter Returns|Snowballs and fragments mark each enemy once per throw, independently of S13. An arrow hit within {window}s consumes the mark for {damage} bonus damage and refunds {refund} snowballs up to capacity. Partial refills preserve recharge progress.
+G16|Growth Rings|Gain {hp} max HP per kill or assist. Growth is uncapped and persists across deaths and rounds until match end.
+G17|Storm Forecast|Deal {threshold} damage to one enemy within {window}s to mark their position. After {delay}s lightning deals {damage} damage to enemies within {radius} blocks of the mark. Cooldown {cd}s.
+G18|Last Button|While unshielded, taking damage that leaves you at or below {threshold}% HP grants {shield} shield for {time}s. Cooldown {cd}s.
+G19|Beehive|When damaged by an enemy, summon a bee for up to {time}s to sting the attacker once for {damage} damage. Summon effects apply. Opposing hives cannot loop. Cooldown {cd}s.
+G20|Drums of Pursuit|Drop an enemy below half HP to give yourself and allies within {radius} blocks {speed}% speed for {time}s. Cooldown {cd}s.
+G21|Moonwell|Every {threshold} damage dealt creates a well at your feet for {time}s. You and allies within {radius} blocks heal {heal} HP per second. Cooldown {cd}s.
+G22|Glass Bell|A hit of at least {threshold} before reductions deals {damage} damage to enemies within {radius} blocks and slows them by {slow}% for {time}s. Invulnerable hits do not trigger it. Cooldown {cd}s.
+G23|Extra Dividend|Every fourth sword or arrow hit is a critical strike. A natural critical on that hit gains another {critBonus} critical multiplier.
+G24|Skipping Stone|Every second successful arrow volley bounces once for {ratio}% damage to another enemy within {radius} blocks, or adds {damage} damage to the original target if alone.
+G25|Snowman’s Arm|Snowball and fragment hits deal {damage} extra damage and create a {radius}-block blizzard for {time}s that slows by {slow}%. Once per enemy per throw.
+G26|Clamshell|A frontal hit reduces frontal damage by {reduction}% for {time}s, including that hit. Rear hits cannot trigger it. Cooldown {cd}s.
+G27|Wind Fletching|Arrows fly {speed}% faster and pierce the first enemy to hit one more for {ratio}% damage. Can also bounce with G24 without recursive projectiles.
+G28|Honey Boots|Sprint to leave honey for {time}s. Enemies stick and slow by {slow}% for {duration}s. You and allies see safe honeycomb, can jump freely and heal {heal} HP. Cooldown {cd}s per target.
+G29|Pearl Leap|Throw a reusable pearl to teleport without damage to a safe impact point within {range} blocks. Invalid or out-of-bounds destinations refund the {cd}s cooldown.
+G30|Ice Partition|Target ground within {range} blocks to raise an unbreakable 3×2 wall for {time}s. It blocks projectiles and both teams without replacing terrain. Cooldown {cd}s.
+G31|Arrow Rain|After {delay}s, an arrow impact drops {arrows} arrows within {radius} blocks in three waves spaced {interval}s apart. Each wave deals {damage} damage. Roofs provide cover. Works with P32. Cooldown {cd}s.
+G32|Hextech Blade|Swing even in empty air to fire a blade wave up to {range} blocks. The first enemy hit takes {ratio}% of sword damage. Cooldown {cd}s.
+
+P01|Giant’s Heart|Gain {hp} max HP and {attack} sword damage. Lose {penalty}% movement speed.
+P02|Glass Crown|Deal {bonus}% more damage and take {taken}% more.
+P03|Red Dice|Add {crit} percentage points to sword and arrow critical chance and {critBonus} to the critical multiplier.
+P04|Wind Master|Move {speed}% faster and halve the duration of slows on you.
+P05|One Block Further|Gain {reach} blocks of sword reach and lose {attackPenalty}% sword attack speed. Sword hits beyond {distance} blocks deal {bonus}% more damage.
+P06|Blue Pulse|Heal for {steal}% of enemy HP removed, including summon, area and periodic damage. Regenerate {regen}% max HP per second even in combat.
+P07|Sky Ladder|Gain {jumps} extra midair jumps before landing.
+P08|Meteor Landing|Land after dropping at least {fall} blocks to deal {damage} damage per block fallen to enemies within {radius} blocks, capped at {cap}. Cooldown {cd}s.
+P09|Afterimage Sprint|Sprint {sprint} blocks on the ground. Your first sword hit within {window}s repeats after {delay}s for {ratio}% damage with lifesteal and on-hit effects. Echoes cannot repeat. Cooldown {cd}s.
+P10|Alley King|Sword hits within {range} blocks of a wall, including G30, deal {damage} extra damage and root the target for {time}s. Cooldown {cd}s per target.
+P11|Rewinding Bowstring|Fully drawn arrows return to you on hit or at {range} blocks, after piercing if applicable. Each arrow hits an enemy once each way. Its single return deals {ratio}% damage with lifesteal and on-hit effects.
+P12|Hidden Spring|Crouch in place for {charge}s to leave a spring for {time}s. You and allies within {radius} blocks heal {heal} HP per second. Cooldown {cd}s.
+P13|Snow Trail|Ground beneath snowballs turns to slippery ice for {time}s before reverting. You and allies move {speed}% faster on it and enemies slow by {slow}%. Cooldown {cd}s.
+P14|Phoenix|Once per round and once separately in overtime, prevent lethal damage, restore {hp}% max HP and gain invulnerability for {time}s. No death, kill, assist, score or corresponding rewards occur.
+P15|Chain Lightning|Damage one enemy twice within {window}s to strike them with lightning. Chain to up to two more enemies within {radius} blocks per hop. Deal {damage} damage to each. Cooldown {cd}s.
+P16|Snow Workshop|After dealing {threshold} damage summon a snowman for {time}s. Every {interval}s it fires a {damage}-damage snowball at the nearest enemy within {radius} blocks. It inherits snowball augments and cannot summon another snowman. Cooldown {cd}s.
+P17|Cracked Bell|Damage breaking any shield deals {damage} damage to enemies within {radius} blocks. Expiration does not count. Entering combat unshielded grants {shield} shield for {time}s. Each effect has a separate {cd}s cooldown.
+P18|Flood Warning|Sword hits heal {heal} HP. Every {threshold} HP actually restored emits a {damage}-damage wave within {radius} blocks. Includes lifesteal, regeneration and allied healing. Excludes overhealing and respawn. Wave cooldown {cd}s.
+P19|Thorn Garden|After taking {threshold} enemy damage create a berry patch for {time}s within {radius} blocks. It traps enemies, deals {damage} damage per second and slows by {slow}%. Allies and the owner see safe flowers. Cooldown {cd}s.
+P20|Hibernation|After {wait}s without dealing or taking damage, heal {heal} HP and gain {shield} shield for {time}s. Once per engagement. Cooldown {cd}s.
+P21|Deep Vein|Every {hits} sword or arrow hits grant {hp} max HP and {attack} sword and arrow damage. Growth is uncapped and persists across deaths and rounds until match end.
+P22|Wolf’s Promise|When damage drops you or an ally within {radius} blocks below {threshold}% HP, a wolf guards that player for {time}s, reducing damage by {reduction}% and healing {heal} HP per second. Cooldown {cd}s.
+P23|Dusk|Every third direct hit creates a {radius}-block zone for {time}s. Enemies inside deal {reduction}% less damage from all sources, including ongoing effects. Check the owner’s position at damage time for summons. Cooldown {cd}s.
+P24|Unwound Sword|Skip charging and deal {ratio}% of full sword damage. The base interval of {interval}s per enemy increases with reach cards. Half of positive attack speed bonuses apply to damage. Lifesteal and on-hit effects still apply.
+P25|Fan Bow|Fire three arrows for {center}% in the center and {side}% on each side. Cap damage at {cap}% per enemy with a separate return cap. Count one hit per enemy per volley.
+P26|Midwinter Festival|Snowballs split once into three fragments on impact. Each fragment hits one enemy for {damage} damage and slows by {slow}% for {time}s. At most two fragments hit each enemy. Applies to P16. No cooldown.
+P27|Miner’s Helmet|From the first hit, block {reduction}% of damage before other defensive augments for {time}s. Then gain half the blocked amount as shield for {duration}s, capped at {cap}. Works with P17. Cooldown {cd}s.
+P28|Echo Armor|Store {ratio}% of post-mitigation shield and HP loss for {time}s, capped at {cap}. Your next sword or arrow hit spends it all as bonus damage. No cooldown.
+P29|Yesterday’s Self|Locked for {lock}s after round start, overtime start or respawn. Return to your position 3s ago in this life, correcting walls to the nearest open space. Border fire and falls still apply. Restore up to {heal} lost HP without rewinding cooldowns. Cooldown {cd}s.
+P30|Little Eclipse|Create a vortex within {range} blocks for 3s. Each second pull enemies within {radius} blocks inward by {push} blocks and deal {damage} damage. Allies are immune. Cooldown {cd}s.
+P31|Machine Gun|Hold the bow to fire every {cd}s for {ratio}% of maximum bow damage. Releasing fires no extra shot. Shots after 1s can trigger P11.
+P32|Fireworks Expert|Replace arrows with fireworks dealing {direct}% direct damage. The first collision adds {splash}% damage within {radius} blocks, once per projectile even when piercing or returning. Applies to G31.
+
+ROUNDS|Rounds
+ROUND_SECONDS|Round length (seconds)
+FIRST_PICKS|First-round picks
+NEXT_PICKS|Picks per later round
+PICK_SECONDS|Time per pick (seconds)
+CAP|Augment limit
+SILVER|Silver chance (%)
+GOLD|Gold chance (%)
+PRISM|Prism chance (%)
+INACTIVE|Pick timeout|Random candidate|Leftmost candidate
+TEAMS|Teams
+TEAM_MODE|Assignment|Player choice|Balanced random|Host assignment
+UNBALANCED|Uneven teams|Disallow|Allow
+TEAM_SIZE|Players per team
+MAX_PLAYERS|Player limit
+ARENA|Arena width|By player count|32 blocks|48 blocks|64 blocks|80 blocks
+SHRINK|Overtime shrink time (seconds)
+TIE|Simultaneous elimination|Rematch survivors|Shared win|Regulation kills
+WEAKEN_FIRST|Damage order|Attacker weakening first|Defender reduction first
+KIT|Loadout|Iron sword and leather|Iron sword and iron armor|Diamond
+ARMOR|Base armor|Cosmetic|Flat 10%|Equipment formula
+IMMUNITY|Hit immunity|Per attacker|Shared|None
+HIT_TICKS|Hit immunity (ticks)
+DASH|Dash collision|Travel as far as possible and spend cooldown|Refund if unable to move|Cancel and refund on obstruction|Cancel and spend cooldown on obstruction
+REWIND|Rewind destination|Correct walls only|Find safe ground|Cancel if unsafe|Restore HP only if unsafe
+REWIND_LOCK|Rewind lock (seconds)
+HEALTH|Starting HP
+SWORD|Sword damage
+ARROW|Maximum bow damage
+RESPAWN|Respawn delay (seconds)
+PROTECTION|Spawn protection (seconds)
+KILL|Points per kill
+ASSIST|Points per assist
+COUNTDOWN|Countdown (seconds)
+TRACE|Detailed combat log|Off|On
+BORDER_DAMAGE|Border damage (% max HP per half second)
