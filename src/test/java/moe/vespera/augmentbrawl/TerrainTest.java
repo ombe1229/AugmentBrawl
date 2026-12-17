@@ -12,6 +12,18 @@ import java.util.*;
 class TerrainTest {
     record Cell(int x, int y, int z) {}
 
+    @Test
+    void collisionGridMatchesGeneratedTerrainIncludingTheOuterBoundary() {
+        var grid = new CollisionGrid();
+        for (int x = -45; x <= 45; x++)
+            for (int z = -45; z <= 45; z++)
+                for (int y = -6; y <= 8; y++) {
+                    boolean expected = block(x, y, z) != Material.AIR;
+                    if (grid.solid(x, y, z) != expected)
+                        fail("Unexpected collision at " + new Cell(x, y, z));
+                }
+    }
+
     boolean air(int x, int y, int z) {
         return block(x, y, z) == Material.AIR;
     }

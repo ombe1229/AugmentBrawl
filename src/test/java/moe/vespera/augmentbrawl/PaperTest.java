@@ -666,19 +666,60 @@ class PaperTest {
     }
 
     @Test
-    void obstructionReadsEachBlockOnceAndTracksIceWallExpiry() {
+    void wallCollisionQueriesAvoidWorldReadsThroughExpiryAndRoundClear() {
+        var arena = practice(player("Bravo")).arena;
+        var world = (ArenaMock) arena.world();
+        Vec near = new Vec(-.5, 0, -2.5);
+        Vec far = new Vec(-.5, 0, 3.5);
+        Vec facing = new Vec(0, 0, 1);
+        Vec start = new Vec(-.5, 1.5, -4.5);
+        Vec end = new Vec(-.5, 1.5, 4.5);
+        assertTrue(arena.iceWall(far, facing, 20, 16));
+        assertTrue(arena.iceWall(near, facing, 5, 16));
+        assertTrue(arena.iceWall(near.up(6), facing, 20, 16));
+
+        int before = world.blockReads;
+        assertTrue(arena.solid(near));
+        assertTrue(arena.solid(far.up(1)));
+        assertFalse(arena.solid(near.up(2)));
+        assertEquals(new Vec(-.5, 1.5, -3), arena.obstruction(start, end).orElseThrow());
+        assertTrue(arena.obstruction(start.up(1), end.up(1)).isEmpty());
+        assertEquals(before, world.blockReads);
+
+        server.getScheduler().performTicks(5);
+        before = world.blockReads;
+        assertFalse(arena.solid(near));
+        assertTrue(arena.solid(near.up(7)));
+        assertTrue(arena.solid(far));
+        assertEquals(new Vec(-.5, 1.5, 3), arena.obstruction(start, end).orElseThrow());
+        assertEquals(before, world.blockReads);
+
+        arena.clearRound();
+        before = world.blockReads;
+        assertFalse(arena.solid(far));
+        assertFalse(arena.solid(near.up(7)));
+        assertTrue(arena.solid(near.up(-1)));
+        assertTrue(arena.obstruction(start, end).isEmpty());
+        assertEquals(before, world.blockReads);
+    }
+
+    @Test
+    void obstructionMatchesPhysicalIceWallAndTracksExpiry() {
         var arena = practice(player("Bravo")).arena;
         var world = (ArenaMock) arena.world();
         Vec start = new Vec(.5, 1.5, -4.5), end = new Vec(.5, 1.5, 4.5);
         assertTrue(arena.obstruction(start, end).isEmpty());
         assertTrue(arena.iceWall(new Vec(.5, 0, 2.5), new Vec(0, 0, 1), 20, 16));
 
-        // Use the original Arena sampler against the same live wall.
+        // Check the physical wall independently of the collision grid on this open path.
         Arena reference =
                 new Arena() {
                     @Override
                     public boolean solid(Vec pos) {
-                        return arena.solid(pos);
+                        int x = (int) Math.floor(pos.x());
+                        int y = Terrain.BASE + (int) Math.floor(pos.y());
+                        int z = (int) Math.floor(pos.z());
+                        return world.getBlockAt(x, y, z).getType() == Material.BLUE_ICE;
                     }
                 };
         world.blockReads = 0;
@@ -687,7 +728,7 @@ class PaperTest {
         assertEquals(44, world.blockReads);
         world.blockReads = 0;
         assertEquals(expected, arena.obstruction(start, end));
-        assertEquals(8, world.blockReads); // z = -5 through 2, inclusive
+        assertEquals(0, world.blockReads);
 
         server.getScheduler().performTicks(20);
         assertTrue(arena.obstruction(start, end).isEmpty());

@@ -24,6 +24,7 @@ final class PaperArena implements Arena {
     private final Visuals visual;
     final HealthBars bars;
     private final Map<Block, Integer> walls = new HashMap<>();
+    private final CollisionGrid collisions = new CollisionGrid();
     final GroundEffects ground;
     private final List<Map<String, Object>> trace = new ArrayList<>();
     private List<Vec> spawns;
@@ -71,14 +72,8 @@ final class PaperArena implements Arena {
 
     @Override
     public boolean solid(Vec pos) {
-        return solid(
+        return collisions.solid(
                 (int) Math.floor(pos.x()), (int) Math.floor(pos.y()), (int) Math.floor(pos.z()));
-    }
-
-    private boolean solid(int x, int y, int z) {
-        if (y > 7 || y < -5 || Math.abs(x) > 44 || Math.abs(z) > 44) return false;
-        if (Terrain.block(x, y, z) != Material.AIR) return true;
-        return !walls.isEmpty() && walls.containsKey(world.getBlockAt(x, Terrain.BASE + y, z));
     }
 
     @Override
@@ -94,7 +89,7 @@ final class PaperArena implements Arena {
             double pz = start.z() + delta.z() * t;
             int x = (int) Math.floor(px), y = (int) Math.floor(py), z = (int) Math.floor(pz);
             if (i > 1 && x == lastX && y == lastY && z == lastZ) continue;
-            if (solid(x, y, z)) return Optional.of(new Vec(px, py, pz));
+            if (collisions.solid(x, y, z)) return Optional.of(new Vec(px, py, pz));
             lastX = x;
             lastY = y;
             lastZ = z;
@@ -420,6 +415,7 @@ final class PaperArena implements Arena {
         }
         for (Block b : plan) {
             walls.put(b, game.now() + duration);
+            collisions.setWall(b, true);
             ground.wall(b);
         }
         cue(Cue.ICE_WALL, pos);
@@ -445,6 +441,7 @@ final class PaperArena implements Arena {
                         e -> {
                             if (game.now() < e.getValue()) return false;
                             ground.meltWall(e.getKey());
+                            collisions.setWall(e.getKey(), false);
                             return true;
                         });
     }
@@ -459,5 +456,6 @@ final class PaperArena implements Arena {
         if (effects != null) effects.clear();
         ground.clear();
         walls.clear();
+        collisions.clearWalls();
     }
 }
