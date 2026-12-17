@@ -81,6 +81,31 @@ class Receiver(unittest.TestCase):
         with self.assertRaises(r.Refused):
             r.receive(frame(zipped({"plugin.yml": b"x"})))
 
+    def test_pack_swap_and_rollback_replace_one_read_only_mount(self):
+        with tempfile.TemporaryDirectory() as directory:
+            before, after = (Path(directory, name) for name in ("old.zip", "new.zip"))
+            before.write_bytes(b"old")
+            after.write_bytes(b"new")
+            with patch.object(r, "docker") as docker, patch.object(
+                r, "active_mount", side_effect=[after, before]
+            ), patch.object(r, "served_pack", side_effect=[b"new", b"old"]):
+                r.switch_pack(after)
+                r.switch_pack(before)
+            self.assertEqual(
+                docker.call_args_list,
+                [
+                    call(
+                        "service",
+                        "update",
+                        "--detach=true",
+                        "--mount-add",
+                        f"type=bind,source={path},target=/icons.zip,readonly",
+                        r.ICONS,
+                    )
+                    for path in (after, before)
+                ],
+            )
+
     def test_server_route_and_hash(self):
         for url in ["https://example.org", r"http\://192.0.2.2"]:
             route = url + "/augmentbrawl/icons.zip"

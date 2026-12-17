@@ -202,8 +202,7 @@ def switch_pack(path):
         "service",
         "update",
         "--detach=true",
-        "--mount-rm",
-        "/icons.zip",
+        # Docker replaces mounts by target. A removal on the same update also drops the new bind.
         "--mount-add",
         f"type=bind,source={path},target=/icons.zip,readonly",
         ICONS,
