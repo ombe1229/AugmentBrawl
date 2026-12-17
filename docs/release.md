@@ -51,13 +51,13 @@ From 1.8.3 onward [GitHub Artifact Attestations](https://docs.github.com/en/acti
 Import the [public key](https://github.com/vespera-moe.gpg) after checking fingerprint `6927 C6E7 4B41 BCCF B1F8 3886 DAD1 A33D DD4A 9B0F`. Run these commands in a current clone with an authenticated [GitHub CLI](https://cli.github.com/manual/gh_attestation_verify). For later versions change both tag and filename.
 
 ```sh
-git fetch origin tag 1.8.3
-git verify-tag 1.8.3
-git verify-commit '1.8.3^{commit}'
-gh release download 1.8.3 -R vespera-moe/AugmentBrawl -p 'AugmentBrawl-1.8.3.jar'
-gh attestation verify AugmentBrawl-1.8.3.jar -R vespera-moe/AugmentBrawl \
+git fetch origin tag 2.0.0
+git verify-tag 2.0.0
+git verify-commit '2.0.0^{commit}'
+gh release download 2.0.0 -R vespera-moe/AugmentBrawl -p 'AugmentBrawl-2.0.0.jar'
+gh attestation verify AugmentBrawl-2.0.0.jar -R vespera-moe/AugmentBrawl \
   --signer-workflow vespera-moe/AugmentBrawl/.github/workflows/release.yml \
-  --source-ref refs/tags/1.8.3 --source-digest "$(git rev-parse '1.8.3^{commit}')" \
+  --source-ref refs/tags/2.0.0 --source-digest "$(git rev-parse '2.0.0^{commit}')" \
   --digest-alg sha256 --deny-self-hosted-runners
 ```
 

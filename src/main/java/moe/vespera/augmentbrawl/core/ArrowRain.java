@@ -104,6 +104,7 @@ final class ArrowRain {
         boolean tick() {
             int left = landing - g.now;
             if (left > fall) return false;
+            if (left == Math.min(fall, 4)) g.arena.signal(owner, G31, center);
             if (left > 0) {
                 Vec down = new Vec(0, -1, 0);
                 for (int i = 0; i < points.length; i++) {

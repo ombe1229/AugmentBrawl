@@ -73,6 +73,7 @@ final class Kit {
         if (Math.abs(p.getWalkSpeed() - speed) > .0005) p.setWalkSpeed(speed);
         double h = PlayerState.nativeMax(p) * Math.clamp(f.hp() / f.maxHealth(), .001, 1);
         if (Math.abs(p.getHealth() - h) > .001) p.setHealth(h);
+        PlayerState.base(p, Attribute.SCALE, f.scale());
         PlayerState.base(p, Attribute.ENTITY_INTERACTION_RANGE, f.reach());
         PlayerState.base(p, Attribute.STEP_HEIGHT, f.has(Augment.S14) ? 1.02 : .6);
         // Both kit swords subtract 2.4 from the player's base speed when equipped.
@@ -110,13 +111,18 @@ final class Kit {
     }
 
     static boolean grounded(Location feet) {
+        return grounded(feet, 1);
+    }
+
+    static boolean grounded(Location feet, double scale) {
         double height = surfaceY(feet);
         if (Math.abs(height - Math.rint(height)) > .045) return false;
         int y = (int) Math.rint(height) - 1;
+        double extent = .297 * scale;
         for (int dx = -1; dx <= 1; dx += 2)
             for (int dz = -1; dz <= 1; dz += 2) {
-                int x = (int) Math.floor(feet.getX() + dx * .297),
-                        z = (int) Math.floor(feet.getZ() + dz * .297);
+                int x = (int) Math.floor(feet.getX() + dx * extent),
+                        z = (int) Math.floor(feet.getZ() + dz * extent);
                 if (feet.getWorld().getBlockAt(x, y, z).getType().isSolid()) return true;
             }
         return false;
@@ -130,11 +136,13 @@ final class Kit {
         int straight = (keys.isForward() ? 1 : 0) - (keys.isBackward() ? 1 : 0);
         int side = (keys.isLeft() ? 1 : 0) - (keys.isRight() ? 1 : 0);
         Vec move = front.times(straight).add(new Vec(front.z(), 0, -front.x()).times(side)).unit();
+        Material hand = p.getInventory().getItemInMainHand().getType();
+        f.holdingSword(hand == Material.IRON_SWORD || hand == Material.DIAMOND_SWORD);
         f.pose(
                 feet(l),
                 vector(l.getDirection()),
                 move,
-                grounded(l),
+                grounded(l, f.scale()),
                 p.isSneaking(),
                 p.isSprinting(),
                 p.getEyeHeight());

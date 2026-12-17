@@ -98,6 +98,29 @@ final class PaperArena implements Arena {
     }
 
     @Override
+    public boolean breach(Vec pos) {
+        int x = (int) Math.floor(pos.x()),
+                y = (int) Math.floor(pos.y()),
+                z = (int) Math.floor(pos.z());
+        if (Terrain.block(x, y, z) != Material.CRACKED_STONE_BRICKS) return false;
+        Block cell = world.getBlockAt(x, Terrain.BASE + y, z);
+        if (!ground.breach(cell)) return false;
+        collisions.open(cell);
+        if (effects != null) effects.signal(null, Augment.P32, new Vec(x + .5, y + .5, z + .5));
+        return true;
+    }
+
+    @Override
+    public void signal(Fighter f, Augment id, Vec at) {
+        if (effects != null) effects.signal(f, id, at);
+    }
+
+    @Override
+    public void slashes(Vec at, int marks) {
+        if (effects != null) effects.slashes(at, marks);
+    }
+
+    @Override
     public List<Vec> spawnPoints(double radius) {
         return Math.abs(radius * 2 - game.rules().diameter(game.players().size())) < .01
                 ? spawns
@@ -402,9 +425,9 @@ final class PaperArena implements Arena {
             if (!new Vec(x + .5, y, z + .5).inside(limit - .49)) return false;
             for (Fighter f : game.players())
                 if (f.alive()
-                        && Math.abs(f.pos().x() - x - .5) < .81
-                        && Math.abs(f.pos().z() - z - .5) < .81
-                        && f.pos().y() + 1.8 > y
+                        && Math.abs(f.pos().x() - x - .5) < .51 + f.bodyRadius()
+                        && Math.abs(f.pos().z() - z - .5) < .51 + f.bodyRadius()
+                        && f.pos().y() + f.bodyHeight() > y
                         && f.pos().y() < y + 2) return false;
             for (int dy = 0; dy < 2; dy++) {
                 Block block = world.getBlockAt(x, Terrain.BASE + y + dy, z);
@@ -456,6 +479,6 @@ final class PaperArena implements Arena {
         if (effects != null) effects.clear();
         ground.clear();
         walls.clear();
-        collisions.clearWalls();
+        collisions.clearRound();
     }
 }

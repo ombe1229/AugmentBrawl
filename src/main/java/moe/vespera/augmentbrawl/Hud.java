@@ -59,6 +59,7 @@ final class Hud {
         lastLine.remove(p.getUniqueId());
         cooldowns.clear(p);
         p.hideBossBar(clock);
+        hideFeedback(p);
         p.sendActionBar(Component.empty());
         p.clearTitle();
     }
@@ -186,10 +187,44 @@ final class Hud {
 
     private final Map<UUID, Component> lastLine = new HashMap<>();
 
+    private final Map<UUID, BossBar> feedback = new HashMap<>();
+
+    private void hideFeedback(Player p) {
+        var bar = feedback.remove(p.getUniqueId());
+        if (bar != null) p.hideBossBar(bar);
+    }
+
+    // A private contextual row leaves the shared clock, hearts and cooldown glyphs in place.
+    private void combatFeedback(Player p, Fighter f) {
+        if (!game.fighting() || !f.alive()) {
+            hideFeedback(p);
+            return;
+        }
+        if (game.now() % 2 != 0) return;
+        String hint = f.feedback().ready(f, game.battle());
+        String numbers = f.feedback().recent(game.now());
+        if (hint.isEmpty() && numbers.isEmpty()) {
+            hideFeedback(p);
+            return;
+        }
+        Component line = txt(hint, f.sleeping(game.now()) ? Ui.LILAC : Ui.GOLD);
+        if (!numbers.isEmpty()) {
+            if (!hint.isEmpty()) line = line.append(txt("   ·   ", GREY));
+            line = line.append(txt(numbers, MINT));
+        }
+        var bar = feedback.get(f.id());
+        if (bar == null) {
+            bar = BossBar.bossBar(line, 1, BossBar.Color.BLUE, BossBar.Overlay.PROGRESS);
+            feedback.put(f.id(), bar);
+            p.showBossBar(bar);
+        } else if (!bar.name().equals(line)) bar.name(line);
+    }
+
     void actionBars() {
         arena.each(
                 p -> {
                     var f = game.player(p.getUniqueId());
+                    combatFeedback(p, f);
                     var timers = timers(f);
                     var line =
                             cooldowns.render(
@@ -234,7 +269,10 @@ final class Hud {
         Component stats =
                 Component.empty()
                         .append(title(tag, outside ? RED : health.tint()))
-                        .append(health.gauge("♥"))
+                        .append(
+                                health.gauge(
+                                        "♥",
+                                        f.feedback().highlighted(game.now(), f.maxHealth(), 10)))
                         .append(health.values())
                         .append(txt(snow + (f.maxJumps() > 0 ? "  ↑" + f.jumps() : ""), WHITE));
         Component complete = skills(stats, f, false);

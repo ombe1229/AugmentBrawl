@@ -598,6 +598,21 @@ public final class PackArt {
                 line(FIRE, 2, 9, 14, 4, 19);
                 shine(17, 14);
             }
+            case 33 -> {
+                for (int i = 0; i < 3; i++) {
+                    int x = 1 + i * 5;
+                    poly(RED, x, 15, x + 3, 7, x + 8, 2, x + 4, 11, x, 19);
+                    line(PINK, 1, x + 1, 14, x + 4, 7, x + 7, 3);
+                }
+                diamond(RED, 16, 15, 4);
+                diamond(WHITE, 15, 14, 1);
+            }
+            case 34 -> {
+                poly(LILAC, 11, 0, 6, 6, 7, 11, 12, 14, 18, 13, 14, 18, 7, 17, 2, 13, 1, 6, 5, 2);
+                line(WHITE, 1, 10, 1, 5, 6, 6, 12, 12, 15, 17, 14);
+                line(AQUA, 2, 13, 3, 19, 3, 13, 9, 19, 9);
+                shine(3, 17);
+            }
             default -> throw new AssertionError(n);
         }
     }
@@ -814,6 +829,37 @@ public final class PackArt {
                 shine(4, 4);
                 diamond(SUN, 17, 17, 3);
             }
+            case 33 -> {
+                poly(BLUE, 1, 4, 10, 0, 19, 4, 17, 14, 10, 20, 3, 14);
+                line(ICE, 2, 2, 5, 10, 2, 18, 5, 16, 13, 10, 18, 4, 13, 2, 5);
+                poly(AQUA, 10, 5, 16, 12, 11, 10, 10, 16, 9, 10, 4, 12);
+                shine(17, 4);
+            }
+            case 34 -> {
+                diamond(LILAC, 10, 10, 4);
+                box(WHITE, 9, 8, 3, 3);
+                for (int i : new int[] {0, 1})
+                    for (int j : new int[] {0, 1}) {
+                        int x = i * 20, y = j * 20, dx = 1 - 2 * i, dy = 1 - 2 * j;
+                        line(AQUA, 2, x + dx, y + dy, x + dx * 5, y + dy * 5);
+                        line(
+                                ICE,
+                                2,
+                                x + dx * 2,
+                                y + dy * 5,
+                                x + dx * 5,
+                                y + dy * 5,
+                                x + dx * 5,
+                                y + dy * 2);
+                    }
+            }
+            case 35 -> {
+                poly(PURPLE, 0, 15, 6, 5, 17, 0, 10, 6, 4, 16);
+                poly(PINK, 5, 20, 12, 9, 20, 5, 14, 12, 10, 19);
+                line(WHITE, 2, 4, 18, 11, 8, 19, 1);
+                line(SUN, 2, 1, 12, 8, 19);
+                shine(16, 15);
+            }
             default -> throw new AssertionError(n);
         }
     }
@@ -831,10 +877,10 @@ public final class PackArt {
         write(
                 pack.resolve("pack.mcmeta"),
                 """
-            {"pack":{"min_format":[75,0],"max_format":75,"description":"증강 난투전  ◆  전용 아이콘 %d종과 쿨타임 표시   |   /ab icons"}}
-            """
+{"pack":{"min_format":[75,0],"max_format":75,"description":"증강 난투전  ◆  전용 아이콘 %d종과 쿨타임 표시   |   /ab icons"}}
+"""
                         .formatted(Augment.values().length));
-        var preview = new BufferedImage(1176, 736, BufferedImage.TYPE_INT_RGB);
+        var preview = new BufferedImage(1320, 736, BufferedImage.TYPE_INT_RGB);
         var bg = preview.createGraphics();
         bg.setColor(new Color(0x0b1421));
         bg.fillRect(0, 0, preview.getWidth(), preview.getHeight());
@@ -854,7 +900,7 @@ public final class PackArt {
                             + "\"}}");
             ImageIO.write(art, "png", root.resolve("textures/item/" + id + ".png").toFile());
             if (id.equals("p14")) ImageIO.write(art, "png", pack.resolve("pack.png").toFile());
-            int col = (idx - 1) % 16, row = grade * 2 + (idx - 1) / 16;
+            int col = (idx - 1) % 18, row = grade * 2 + (idx - 1) / 18;
             bg.drawImage(art, 14 + col * 72, 16 + row * 114 + grade * 10, 64, 64, null);
             bg.setFont(new Font(Font.MONOSPACED, Font.BOLD, 15));
             bg.setColor(new Color(GRADES[grade][1]));

@@ -17,7 +17,8 @@ final class ArenaWorld extends ChunkGenerator {
     private World world;
 
     ArenaWorld(Path data) {
-        owner = data.resolve("arena-id");
+        // Generated chunks must match Terrain.block. Keep the previous world for rollback.
+        owner = data.resolve("arena-foundry-id");
     }
 
     World loaded() {

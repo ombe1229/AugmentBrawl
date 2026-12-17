@@ -12,6 +12,8 @@ final class CollisionGrid {
     private static final int MIN_Y = -5, MAX_Y = 7;
     private static final short[] TERRAIN = terrain();
     private final short[] walls = new short[WIDTH * WIDTH];
+    // A hole clears only the permanent terrain. Ice may independently cover and uncover it.
+    private final short[] openings = new short[WIDTH * WIDTH];
 
     private static short[] terrain() {
         short[] columns = new short[WIDTH * WIDTH];
@@ -24,8 +26,12 @@ final class CollisionGrid {
     }
 
     private static boolean inside(int x, int y, int z) {
-        return x >= -RADIUS && x <= RADIUS && z >= -RADIUS && z <= RADIUS
-                && y >= MIN_Y && y <= MAX_Y;
+        return x >= -RADIUS
+                && x <= RADIUS
+                && z >= -RADIUS
+                && z <= RADIUS
+                && y >= MIN_Y
+                && y <= MAX_Y;
     }
 
     private static int column(int x, int z) {
@@ -35,7 +41,12 @@ final class CollisionGrid {
     boolean solid(int x, int y, int z) {
         if (!inside(x, y, z)) return false;
         int i = column(x, z);
-        return ((TERRAIN[i] | walls[i]) & (1 << (y - MIN_Y))) != 0;
+        return (((TERRAIN[i] & ~openings[i]) | walls[i]) & (1 << (y - MIN_Y))) != 0;
+    }
+
+    void open(Block block) {
+        int x = block.getX(), y = block.getY() - Terrain.BASE, z = block.getZ();
+        if (inside(x, y, z)) openings[column(x, z)] |= 1 << (y - MIN_Y);
     }
 
     void setWall(Block block, boolean present) {
@@ -47,7 +58,8 @@ final class CollisionGrid {
         else walls[i] &= ~mask;
     }
 
-    void clearWalls() {
+    void clearRound() {
         Arrays.fill(walls, (short) 0);
+        Arrays.fill(openings, (short) 0);
     }
 }

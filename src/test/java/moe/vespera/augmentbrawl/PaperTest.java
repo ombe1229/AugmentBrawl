@@ -2,9 +2,9 @@ package moe.vespera.augmentbrawl;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import moe.vespera.augmentbrawl.core.*;
-
 import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
+
+import moe.vespera.augmentbrawl.core.*;
 
 import org.bukkit.*;
 import org.bukkit.attribute.Attribute;
@@ -75,7 +75,9 @@ class PaperTest {
         PlayerMock p =
                 new PlayerMock(server, name) {
                     {
-                        // These two player defaults are missing from MockBukkit's attribute table.
+                        // Some defaults are absent in the server mock.
+                        attributes.putIfAbsent(
+                                Attribute.SCALE, new AttributeInstanceMock(Attribute.SCALE, 1));
                         attributes.putIfAbsent(
                                 Attribute.ATTACK_SPEED,
                                 new AttributeInstanceMock(Attribute.ATTACK_SPEED, 4));
@@ -294,7 +296,7 @@ class PaperTest {
                             .getItemMeta()
                             .hasItemModel());
         }
-        assertEquals(94, seen.size());
+        assertEquals(99, seen.size());
     }
 
     private AugmentBrawl practice(PlayerMock b) {
@@ -396,6 +398,43 @@ class PaperTest {
         assertNull(plugin.game);
         assertEquals(4.7, speed.getBaseValue(), 1e-7);
         assertEquals(3.1, reach.getBaseValue(), 1e-7);
+    }
+
+    @Test
+    void hittingASolidBlockCannotSpendTheAirSwingForFollowupSlash() {
+        var b = player("Bravo");
+        var plugin = practice(b);
+        a.performCommand("ab give P35");
+        var w = a.getWorld();
+        a.teleport(new Location(w, .5, Terrain.BASE, .5));
+        b.teleport(new Location(w, .5, Terrain.BASE, 2.5));
+        server.getScheduler().performTicks(1);
+        var battle = plugin.game.battle();
+        var source = plugin.live(a);
+        var origin = new Vec(.5, 0, .5);
+        var forward = new Vec(0, 0, 1);
+        source.pose(origin, forward, forward, true, false, true, 1.62);
+        assertTrue(battle.combat().swing(source, plugin.live(b), 1));
+        server.getScheduler().performTicks(4);
+        var block = w.getBlockAt(0, Terrain.BASE - 1, 1);
+        block.setType(Material.STONE);
+        var click =
+                new PlayerInteractEvent(
+                        a,
+                        org.bukkit.event.block.Action.LEFT_CLICK_BLOCK,
+                        a.getInventory().getItemInMainHand(),
+                        block,
+                        org.bukkit.block.BlockFace.UP,
+                        org.bukkit.inventory.EquipmentSlot.HAND);
+        server.getPluginManager().callEvent(click);
+        source.pose(origin, forward, forward, true, false, false, 1.62);
+        assertFalse(battle.flights().armSwing(source));
+        assertEquals(origin, source.pos());
+        assertEquals(0, source.remaining(Augment.P35, battle.now()));
+        server.getScheduler().performTicks(1);
+        source.pose(origin, forward, forward, true, false, false, 1.62);
+        assertTrue(battle.flights().armSwing(source));
+        assertEquals(origin.add(forward.times(3)), source.pos());
     }
 
     @Test
@@ -732,6 +771,115 @@ class PaperTest {
 
         server.getScheduler().performTicks(20);
         assertTrue(arena.obstruction(start, end).isEmpty());
+    }
+
+    @Test
+    void aBrokenPanelChangesTheNextRayAndMeltingIceLeavesTheGapUntilRoundEnd() {
+        var plugin = practice(player("Bravo"));
+        var arena = plugin.arena;
+        var world = arena.world();
+        var low = world.getBlockAt(6, Terrain.BASE, 1);
+        var high = world.getBlockAt(6, Terrain.BASE + 1, 1);
+        var post = world.getBlockAt(6, Terrain.BASE + 1, 2);
+        for (var cell : java.util.List.of(low, high, post))
+            cell.setType(Terrain.block(cell.getX(), cell.getY() - Terrain.BASE, cell.getZ()));
+        var point = new Vec(6.5, 1.5, 1.5);
+        var left = point.add(-2, 0, 0);
+        var right = point.add(2, 0, 0);
+        Arena reference =
+                new Arena() {
+                    @Override
+                    public boolean solid(Vec pos) {
+                        int x = (int) Math.floor(pos.x()),
+                                y = Terrain.BASE + (int) Math.floor(pos.y()),
+                                z = (int) Math.floor(pos.z());
+                        return !world.getBlockAt(x, y, z).isEmpty();
+                    }
+                };
+        var mock = (ArenaMock) world;
+        Runnable compare =
+                () -> {
+                    var expected = reference.obstruction(left, right);
+                    int reads = mock.blockReads;
+                    assertEquals(expected, arena.obstruction(left, right));
+                    assertEquals(reads, mock.blockReads);
+                };
+        assertTrue(arena.obstruction(left, right).isPresent());
+        compare.run();
+        assertFalse(arena.breach(point.add(0, 0, 1)));
+        assertTrue(arena.breach(point));
+        assertFalse(arena.breach(point));
+        assertEquals(Material.CRACKED_STONE_BRICKS, low.getType());
+        assertTrue(arena.obstruction(left, right).isEmpty());
+        compare.run();
+        assertTrue(arena.breach(point.up(-1)));
+        assertTrue(arena.iceWall(point.up(-1.5), new Vec(0, 0, 1), 8, 16));
+        assertFalse(arena.breach(point));
+        assertEquals(Material.BLUE_ICE, high.getType());
+        assertTrue(arena.obstruction(left, right).isPresent());
+        compare.run();
+        TerrainLedger.repair(high.getChunk(), arena::ownsTerrain);
+        server.getScheduler().performTicks(8);
+        assertTrue(high.isEmpty());
+        assertTrue(low.isEmpty());
+        compare.run();
+        assertTrue(arena.obstruction(left, right).isEmpty());
+        a.performCommand("ab stop");
+        assertEquals(Material.CRACKED_STONE_BRICKS, low.getType());
+        assertEquals(low.getType(), high.getType());
+        compare.run();
+        assertTrue(arena.obstruction(left, right).isPresent());
+    }
+
+    @Test
+    void recoveryRestoresOnlyNamedBrokenBricksAndPreservesLaterExternalEdits() {
+        var plugin = practice(player("Bravo"));
+        var arena = plugin.arena;
+        var world = arena.world();
+        var top = world.getBlockAt(-7, Terrain.BASE + 1, -2);
+        var base = world.getBlockAt(-7, Terrain.BASE, -2);
+        var other = world.getBlockAt(-6, Terrain.BASE, -2);
+        for (var b : java.util.List.of(top, base, other)) b.setType(Material.CRACKED_STONE_BRICKS);
+        var p = new Vec(-6.5, 1.5, -1.5);
+        assertTrue(arena.breach(p));
+        assertTrue(arena.breach(p.up(-1)));
+        assertFalse(arena.breach(p.add(1, -1, 0)));
+        base.setType(Material.GOLD_BLOCK);
+        TerrainLedger.repair(top.getChunk(), ignored -> false);
+        assertEquals(Material.CRACKED_STONE_BRICKS, top.getType());
+        assertEquals(Material.GOLD_BLOCK, base.getType());
+        assertEquals(Material.CRACKED_STONE_BRICKS, other.getType());
+        a.performCommand("ab stop");
+        assertEquals(Material.GOLD_BLOCK, base.getType());
+    }
+
+    @Test
+    void shrinkEngineReturnsAnExistingCustomScaleToItsPlayer() {
+        var scale = a.getAttribute(Attribute.SCALE);
+        scale.setBaseValue(1.16);
+        practice(null);
+        assertEquals(1, scale.getBaseValue(), 1e-6);
+        a.performCommand("ab give P34");
+        server.getScheduler().performTicks(2);
+        assertEquals(.75, scale.getBaseValue(), 1e-6);
+        a.performCommand("ab stop");
+        assertEquals(1.16, scale.getBaseValue(), 1e-6);
+    }
+
+    @Test
+    void iceWallPlacementUsesTheCurrentPlayerSizeAndNeverIntersectsItsBody() {
+        var plugin = practice(null);
+        var field = plugin.arena;
+        var owner = plugin.live(a);
+        var direction = new Vec(0, 0, 1);
+        var at = new Vec(.5, 0, 2.5);
+        owner.pose(new Vec(.5, 0, 1.74), direction, Vec.ZERO, true, false, false, 1.62);
+        assertFalse(field.iceWall(at, direction, 20, 16));
+        a.performCommand("ab give P34");
+        owner.pose(new Vec(.5, 0, 1.79), direction, Vec.ZERO, true, false, false, 1.215);
+        assertFalse(field.iceWall(at, direction, 20, 16));
+        owner.pose(new Vec(.5, 0, 1.74), direction, Vec.ZERO, true, false, false, 1.215);
+        assertTrue(field.iceWall(at, direction, 20, 16));
     }
 
     @Test

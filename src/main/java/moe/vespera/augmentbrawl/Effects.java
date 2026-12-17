@@ -61,8 +61,172 @@ final class Effects {
             LEECH = fade(0xFF3659, 0xAB1C51, 1.44f),
             ARCANE = fade(0xF4C4FF, 0x8343FF, 1.5f);
 
+    // Short, identifiable cues. The same per-viewer budgets and shot masking as combat trails
+    // apply.
+    void signal(Fighter owner, Augment id, Vec p) {
+        if (id == P29 || id == P12 || id == P18 || id == S03 || id == S04) {
+            Player player = PaperArena.player(owner);
+            if (player != null) audience.only(player, v -> signal(v, id, p));
+            return;
+        }
+        audience.near(id == G34 || id == G31 ? owner : null, p, 22, v -> signal(v, id, p));
+    }
+
+    void slashes(Vec p, int marks) {
+        // The private HUD gives the exact count even for custom thresholds.
+        int count = Math.clamp(marks, 1, 5);
+        audience.near(
+                p,
+                22,
+                v -> {
+                    var plane = Plane.facing(p.minus(v.position()).horizontal());
+                    for (int j = 0; j < count; j++) {
+                        double x = (j - (count - 1) * .5) * .23;
+                        var start = p.add(plane.offset(x + .14, .33));
+                        if (v.simple()) v.dot(start, LEECH, true);
+                        else
+                            v.streak(
+                                    start, p.add(plane.offset(x - .14, -.36)), LEECH.getColor(), 5);
+                    }
+                    v.chips(p, Material.REDSTONE_BLOCK, 2 * count, .21, .22);
+                    v.sound(
+                            p,
+                            "block.sweet_berry_bush.pick_berries",
+                            .42f,
+                            .65f + .12f * count,
+                            7,
+                            false);
+                });
+    }
+
+    private void signal(View v, Augment id, Vec p) {
+        switch (id) {
+            case S02 -> v.chips(p, Material.STONE, 6, .23, .18);
+            case S03 -> v.sound(p, "block.note_block.hat", .19f, 1.87f, 6, true);
+            case S04 -> v.sound(p, "block.wool.step", .48f, 1.6f, 6, true);
+            case S06 -> {
+                circle(v, p.up(.075), .49, 9, AMBER, false);
+                v.chips(p.up(.08), Material.TUFF, 8, .25, .05);
+                v.sound(p, "block.stone.step", .38f, .68f, 6, false);
+            }
+            case S07, G06 -> {
+                v.particles(p, Particle.SMALL_GUST, 2, .29, .02, false);
+                if (!v.simple()) circle(v, p, .55, 7, id == S07 ? LIGHT : ICE, false);
+                v.sound(p, "entity.breeze.slide", .26f, 1.6f, 8, false);
+            }
+            case S08 -> {
+                v.particles(p.up(.35), Particle.HAPPY_VILLAGER, 4, .28, .03, false);
+                v.sound(p, "block.note_block.chime", .17f, 1.5f, 16, false);
+            }
+            case S15 -> {
+                for (int i = 0; i < (v.simple() ? 2 : 5); i++) {
+                    var edge = p.add(radial(i * TAU / 5, .43));
+                    v.streak(edge, edge.up(1.55), AMBER.getColor(), 5);
+                }
+                burst(
+                        v,
+                        p.up(.22),
+                        Particle.SMALL_GUST,
+                        2,
+                        "entity.wind_charge.wind_burst",
+                        .48f,
+                        1.47f);
+            }
+            case S24, P17 -> {
+                v.chips(p, Material.PRISMARINE, 10, .33, .47);
+                v.sound(p, "block.amethyst_block.break", .38f, 1.3f, 8, false);
+            }
+            case S28 -> v.chips(p, Material.WHITE_WOOL, 9, .29, .24);
+            case G19 -> {
+                v.particles(p, Particle.WAX_ON, 8, .25, .12, false);
+                v.sound(p, "entity.bee.pollinate", .57f, 1.68f, 4, false);
+            }
+            case G26 -> {
+                circle(v, p.up(.11), .74, 11, ICE, true);
+                v.sound(p, "item.armor.equip_chain", .45f, 1.75f, 6, false);
+            }
+            case G31 -> {
+                circle(v, p.up(.11), .55, 8, EMBER, true);
+                v.sound(p, "block.note_block.hat", .52f, 1.22f, 2, false);
+            }
+            case G33 -> {
+                v.dot(p, LEECH, true);
+                v.streak(p, p.up(-.46), LEECH.getColor(), 6);
+                v.chips(p, Material.REDSTONE_BLOCK, 4, .17, .18);
+            }
+            case G34 -> {
+                if (v.simple() || v.room(false) < 8) {
+                    v.dot(p, ARCANE, true);
+                    break;
+                }
+                // A compact crescent faces the viewer both on the arrow and above its victim.
+                var plane = Plane.facing(p.minus(v.position()).horizontal());
+                for (int j = -3; j <= 3; j++) {
+                    double angle = Math.PI + j * .67;
+                    v.dot(p.add(plane.polar(angle, .28)), Math.abs(j) == 3 ? LIGHT : ARCANE, false);
+                }
+                v.dot(p.add(plane.offset(-.13, 0)), VIOLET, false);
+            }
+            case P04 ->
+                    burst(v, p.up(.21), Particle.SMALL_GUST, 3, "entity.breeze.jump", .35f, 1.75f);
+            case P09 -> {
+                circle(v, p.up(-.65), .54, 8, VIOLET, false);
+                v.particles(p, Particle.REVERSE_PORTAL, 10, .21, .4, .034, false);
+                v.sound(p, "entity.illusioner.mirror_move", .42f, 1.64f, 5, false);
+            }
+            case P10, P32 -> {
+                v.chips(p, Material.CRACKED_STONE_BRICKS, 22, .4, .51);
+                v.particles(p, Particle.SMALL_GUST, 3, .21, .023, false);
+                v.sound(
+                        p,
+                        id == P10 ? "block.anvil.land" : "block.stone.break",
+                        .59f,
+                        id == P10 ? 1.57f : .83f,
+                        4,
+                        false);
+            }
+            case P12, P18 -> {
+                if (id == P12) {
+                    circle(v, p.up(.09), game.tuning().v(P12, "radius"), 24, BLOOM, true);
+                    circle(v, p.up(.11), .54, 7, LIFE, false);
+                    break;
+                }
+                circle(v, p.up(.11), .81, 14, AURORA, true);
+                if (!v.simple()) v.particles(p.up(.26), Particle.SPLASH, 10, .38, .055, false);
+                v.sound(p, "block.amethyst_block.chime", .39f, id == P12 ? 1.38f : 1.76f, 14, true);
+            }
+            case P23 -> {
+                v.dot(p, TWILIGHT, true);
+                v.dot(p.add(.15, .17, 0), ARCANE, false);
+                v.dot(p.add(-.15, .17, 0), ARCANE, false);
+            }
+            case P29 -> {
+                circle(v, p.up(.09), .36, 7, AURORA, false);
+                v.dot(p.up(1.55), VIOLET, false);
+                if (!v.simple())
+                    for (int sign : new int[] {1, -1}) {
+                        Vec foot = p.add(.15 * sign, .15, 0);
+                        v.streak(foot, foot.up(1.08), AURORA.getColor(), 6);
+                    }
+            }
+            case P30 -> {
+                v.warning(() -> circle(v, p.up(.2), .6, 8, ARCANE, true));
+                v.sound(p, "block.note_block.bit", .45f, 1.42f, 3, false);
+            }
+            default -> {}
+        }
+    }
+
     void acquired(Player player, Augment chosen) {
         round.card(player, chosen.grade);
+        var f = game.player(player.getUniqueId());
+        if (f != null
+                && (chosen == S05 || chosen == G03 || chosen == P03)
+                && f.crit() >= 1
+                && f.critWithout(chosen) < 1) {
+            audience.local(player, "entity.player.levelup", .38f, 1.52f, 8);
+            player.sendMessage(txt("✦  치명타 확률 100% 달성", GOLD));
+        }
     }
 
     private void wave(Vec at, double radius, double height, DustOptions color) {
@@ -173,8 +337,7 @@ final class Effects {
             return;
         }
         if (victim != null && lost > 0) audience.local(victim, "entity.player.hurt", .51f, 1, 4);
-        if (hit.skill() == G24 || hit.skill() == P09)
-            link(hit.skill(), hit.origin().up(1), target.up(1));
+        if (hit.skill() == G24) link(hit.skill(), hit.origin().up(1), target.up(1));
         if (from == null) return;
         if (lost <= 0) audience.local(from, "item.shield.block", .33f, 1.52f, 5);
         else if (crit) audience.local(from, "entity.player.attack.crit", .58f, 1.09f, 3);
@@ -345,6 +508,7 @@ final class Effects {
                 switch (model) {
                     case WOLF, GOLEM -> 6;
                     case BEE, SLIME -> 2;
+                    case FAIRY -> 5;
                     default -> 0;
                 };
         if (period == 0 || (game.now() + key) % period != 0) return;
@@ -368,6 +532,10 @@ final class Effects {
                                         AURORA,
                                         false);
                         }
+                        case FAIRY -> {
+                            v.dot(at.add(radial(angle, .26)), BLOOM, false);
+                            v.particles(at, Particle.GLOW, 2, .15, .02, false);
+                        }
                         case BEE -> {
                             Vec p = at.minus(heading.times(.36)).up(.21);
                             v.dot(p, AMBER, false);
@@ -388,6 +556,7 @@ final class Effects {
         if (model == Model.BEE) rays(v, at, 5, .72, .44, 0, AMBER, 7);
         switch (model) {
             case SLIME -> burst(v, at, Particle.SNEEZE, 8, "entity.slime.jump_small", .4f, 1.18f);
+            case FAIRY -> burst(v, at, Particle.GLOW, 5, "entity.allay.item_given", .41f, 1.42f);
             case BEE -> burst(v, at, Particle.WAX_ON, 5, "entity.bee.pollinate", .29f, 1.43f);
             case WOLF -> burst(v, at, Particle.HEART, 3, "entity.wolf.ambient", .35f, 1.18f);
             case GOLEM -> burst(v, at, Particle.SNOWFLAKE, 10, "block.snow.place", .6f, .82f);
@@ -471,6 +640,15 @@ final class Effects {
                 if (v.simple()) line(v, from, to, SUN, 10, false);
                 else transfer(v, from, to, AMBER, LIGHT);
                 burst(v, to, Particle.CRIT, 5, "entity.fishing_bobber.splash", .36f, 1.7f);
+            }
+            case P35 -> {
+                line(v, from, to, AURORA, 14, false);
+                v.particles(to, Particle.SWEEP_ATTACK, 1, 0, 0, true);
+                v.sound(to, "entity.player.attack.sweep", .75f, 1.6f, 3, false);
+                if (!v.simple()) {
+                    v.streak(from.up(.39), to.up(-.21), LIGHT.getColor(), 4);
+                    v.streak(from.up(-.26), to.up(.43), ICE.getColor(), 4);
+                }
             }
             case P09 -> {
                 line(v, from, to, VIOLET, 14, false);
@@ -795,7 +973,7 @@ final class Effects {
         DustOptions color =
                 switch (id) {
                     case P12, G21, G20 -> LIFE;
-                    case P13, G25, S29, G13, G22, P18 -> ICE;
+                    case P13, G25, S29, G13, G22, P18, P33 -> ICE;
                     case G28 -> HONEY;
                     case G17, P17, G31 -> SUN;
                     case P08 -> FIRE;
@@ -871,6 +1049,16 @@ final class Effects {
                             v.particles(
                                     at.up(.93), Particle.ELECTRIC_SPARK, 22, .32, .64, .13, true);
                     });
+            return;
+        }
+        if (id == P33) {
+            circle(v, at.up(.09), radius, 21, AURORA, true);
+            if (start) v.sound(at, "item.shield.block", .46f, 1.52f, 8, false);
+            if (!v.simple())
+                for (int i = 0; i < 6; i++) {
+                    Vec p = at.add(radial(game.now() * .04 + i * TAU / 6, radius));
+                    v.streak(p.up(.11), p.up(.95), ICE.getColor(), 5);
+                }
             return;
         }
         if (start) opening(v, id, at, radius);

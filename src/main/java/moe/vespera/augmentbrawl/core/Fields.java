@@ -80,7 +80,7 @@ final class Fields {
     void summon(Fighter owner, Augment skill, Fighter target, Path path) {
         Vec p =
                 switch (skill) {
-                    case G19 -> owner.pos().up(1.25);
+                    case G19 -> owner.pos().up(1.25 * owner.scale());
                     case G09 -> owner.pos().up(.35);
                     case P22 -> target.pos().add(.6, .1, 0);
                     default -> owner.pos();
@@ -137,6 +137,18 @@ final class Fields {
         if (elapsed > 0 && elapsed % (trail ? 12 : id == P30 ? 4 : 7) == 0 && g.now < z.stop)
             g.arena.pulse(id, z.center, z.radius);
         if (id == P30 && elapsed > 0 && elapsed % 20 == 0) g.arena.cue(Arena.Cue.PULL, z.center);
+        if (id == P30 && elapsed > 0 && elapsed < 20 && elapsed % 5 == 0)
+            g.arena.signal(z.owner, P30, z.center);
+        if (id == P23 && elapsed % 10 == 0)
+            g.in(
+                    z.center,
+                    z.radius,
+                    other -> {
+                        if (other.alive() && !other.ally(z.owner) && g.now < z.stop) {
+                            g.arena.signal(other, P23, other.eye().up(.51));
+                            other.feedback().notice(g.now, "약화 · 주는 피해 감소", 10);
+                        }
+                    });
         if (id == P23 || elapsed <= 0) return;
         boolean pulse = elapsed % 20 == 0;
         if (!pulse && (id == P12 || id == G21 || id == P30)) return;
@@ -206,6 +218,25 @@ final class Fields {
                 });
     }
 
+    boolean swat(Fighter defender) {
+        for (var it = pets.iterator(); it.hasNext(); ) {
+            Pet p = it.next();
+            if (p.skill != G19
+                    || p.target != defender
+                    || !g.live(p.owner, p.life)
+                    || !g.live(defender, p.otherLife)) continue;
+            Vec delta = p.pos.minus(defender.eye());
+            if (delta.length() > defender.reach()
+                    || delta.unit().dot(defender.aim()) < .5
+                    || g.arena.obstruction(defender.eye(), p.pos).isPresent()) continue;
+            it.remove();
+            g.arena.hide(p.key);
+            g.arena.signal(defender, G19, p.pos);
+            return true;
+        }
+        return false;
+    }
+
     private boolean move(Pet p) {
         var f = p.owner;
         var id = p.skill;
@@ -229,6 +260,15 @@ final class Fields {
                 Fighter to = p.target;
                 if (to == null || !g.live(to, p.otherLife)) return false;
                 Vec delta = to.pos().up(id == G09 ? .4 : 1.25).minus(p.pos);
+                if (id == G19 && age <= t.ticks(G19, "delay")) {
+                    g.arena.model(
+                            p.key,
+                            Arena.Model.BEE,
+                            p.pos.up(Math.sin(age * .5) * .12),
+                            delta.unit());
+                    if (age == 1) g.arena.signal(f, G19, p.pos);
+                    return true;
+                }
                 double speed = id == G19 ? .37 : .47;
                 if (delta.length() <= speed + .45) {
                     g.combat.effect(f, to, id, t.v(id, "damage"), p.path, false, p.pos);

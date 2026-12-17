@@ -6,18 +6,20 @@
 
 Everyone starts with the same iron sword and bow. Draft augments between rounds to build your own playstyle. Pair returning arrows with lifesteal, or chain midair jumps into a damaging landing. Mix melee, ranged, movement and defensive cards in any order.
 
-[Latest release](https://github.com/vespera-moe/AugmentBrawl/releases/latest) · [Play guide](docs/play.md) · [94 augments and 36 settings](docs/reference.md) · [Patch history](docs/patches.md) · [Developer guide](docs/development.md)
+[Latest release](https://github.com/vespera-moe/AugmentBrawl/releases/latest) · [Play guide](docs/play.md) · [99 augments and 36 settings](docs/reference.md) · [Patch history](docs/patches.md) · [Developer guide](docs/development.md)
 
-![Original icons for 30 Silver, 32 Gold and 32 Prism augments](docs/images/augments.png)
+![Original icons for 30 Silver, 34 Gold and 35 Prism augments](docs/images/augments.png)
 
 ## Start a game
 
-1. Download `AugmentBrawl-1.8.3.jar` from [Releases](https://github.com/vespera-moe/AugmentBrawl/releases/tag/1.8.3). [Verify the JAR](docs/release.md#verify-a-release), stop Paper, back up any previous version and leave a single plugin JAR in `plugins/`.
+1. Build `AugmentBrawl-2.0.0.jar` [from source](#build-from-source) or [verify a published JAR](docs/release.md#verify-a-release). Stop Paper, back up the previous version and leave a single plugin JAR in `plugins/`.
 2. Start Paper with Java 21. Check the console for the plugin’s ready message. The game UI is in Korean. The [optional resource pack](docs/play.md#resource-pack) adds icons and a cooldown row. You can play without a client mod or external database.
 3. **Solo** — As an admin, run `/ab practice` and choose a card. Once combat starts, try `/ab give P11` and fully draw your bow. Move sideways to steer the returning arrow.
 4. **Multiplayer** — Have everyone run `/ab join`. The host starts the match with `/ab start`.
 
 ## Match basics
+
+Break a cracked stone brick with a fully charged S02 sword or a direct P32 rocket. Copper supports stay up. Knock a rival into one with P10, or open a firing lane for the next shot. The walls reset after each round.
 
 By default, play seven 90-second rounds. Pick twice before round one and once before each subsequent round for eight cards total. Everyone rolls the same grade per pick and receives individual offers. Each ID can be owned once.
 

@@ -16,6 +16,7 @@ final class Volley {
     final Map<UUID, Integer> fragments = new HashMap<>();
     final Map<UUID, Double> crit = new HashMap<>();
     final Map<UUID, Double> splash = new HashMap<>();
+    boolean sleep, slept, breached;
     boolean raised, ricochetChecked, turnPlayed, catchPlayed, shower;
 
     Volley(Fighter owner, Path path, double base) {

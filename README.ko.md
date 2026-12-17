@@ -6,17 +6,19 @@
 
 같은 철검과 활을 들고 시작해 매 라운드 증강을 고르는 Minecraft PvP 플러그인입니다. 첫 판에는 되돌아오는 화살과 흡혈을, 다음 판에는 연속 점프와 착지 피해를 조합해 보세요. 한 경기에서 검, 투사체, 방어, 이동 효과를 자유롭게 섞을 수 있습니다.
 
-[최신 정식 릴리즈](https://github.com/vespera-moe/AugmentBrawl/releases/latest) · [플레이 가이드](docs/ko/play.md) · [증강 94종과 설정 36개](docs/ko/reference.md) · [패치 내역](docs/ko/patches.md) · [개발 문서](docs/ko/README.md)
+[최신 정식 릴리즈](https://github.com/vespera-moe/AugmentBrawl/releases/latest) · [플레이 가이드](docs/ko/play.md) · [증강 99종과 설정 36개](docs/ko/reference.md) · [패치 내역](docs/ko/patches.md) · [개발 문서](docs/ko/README.md)
 
-![직접 그린 실버 30종, 골드 32종, 프리즘 32종 아이콘](docs/images/augments.png)
+![직접 그린 실버 30종, 골드 34종, 프리즘 35종 아이콘](docs/images/augments.png)
 
 ## 바로 시작하기
 
-1. [릴리즈](https://github.com/vespera-moe/AugmentBrawl/releases)에서 `AugmentBrawl-1.8.3.jar`를 받아 꺼진 Paper 서버의 `plugins/`에 놓습니다. 기존 버전이 있다면 백업하고 한 버전만 남깁니다.
+1. [소스에서 빌드](#소스에서-빌드하기)한 `AugmentBrawl-2.0.0.jar` 또는 [정식 릴리즈](https://github.com/vespera-moe/AugmentBrawl/releases)의 JAR을 준비합니다. Paper를 끄고 기존 버전을 백업한 뒤 `plugins/`에 한 버전만 남깁니다.
 2. Java 21로 서버를 시작하고 로그의 `증강 난투전 준비 완료`를 확인합니다. 데이터베이스나 별도 클라이언트 모드가 필요하지 않습니다. [선택 리소스팩](docs/ko/play.md#리소스팩)을 설정하면 전용 아이콘과 쿨타임 줄을 볼 수 있습니다.
 3. 혼자라면 관리자가 `/ab practice`를 입력하고 카드를 하나 고릅니다. 전투가 시작된 뒤 `/ab give P11`로 되감는 활시위를 받아 활을 끝까지 당겨 보세요. 여럿이라면 모두 `/ab join`을 입력하고 호스트가 `/ab start`를 실행합니다.
 
 ## 한 경기의 흐름
+
+S02 돌 주먹을 들고 완충 검으로 금 간 돌담을 치거나 P32 폭죽 전문가로 직격하면 한 칸이 부서집니다. 남은 구리 기둥에 P10 골목의 왕으로 적을 밀어붙이거나, 뚫린 틈으로 다음 화살을 쏘세요. 돌담은 라운드가 끝나면 복구됩니다.
 
 기본값은 7라운드, 라운드당 90초입니다. 첫 라운드는 두 장, 이후에는 한 장씩 골라 최종적으로 여덟 장을 보유합니다. 매 선택마다 전원에게 같은 등급이 나오고 각자의 후보는 다릅니다. 같은 카드는 한 번만 보유할 수 있습니다.
 

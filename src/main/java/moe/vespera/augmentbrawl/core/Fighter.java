@@ -17,7 +17,8 @@ public final class Fighter {
     final Map<UUID, Integer> honeyReady = new HashMap<>();
     final Map<UUID, Integer> rootReady = new HashMap<>();
     final Map<Augment, Double> bySkill = new EnumMap<>(Augment.class);
-    int kills, assists, deaths, oreHits, ore, trees;
+    int kills, assists, deaths, oreHits, ore, trees, firstRings;
+    boolean contributedThisRound;
     double dealt, received, restored;
     boolean present = true, playing, phoenix;
     int serial, respawnAt;
@@ -25,7 +26,7 @@ public final class Fighter {
     private Vec pos = Vec.ZERO;
     private Vec direction = new Vec(0, 0, 1);
     Vec move = Vec.ZERO;
-    boolean grounded = true, sneaking, sprinting;
+    boolean grounded = true, sneaking, sprinting, swordInHand = true;
     double eye = 1.62;
 
     public Fighter(UUID id, String name, int team, Rules rules, Tuning t) {
@@ -73,7 +74,40 @@ public final class Fighter {
     }
 
     public boolean rooted(int now) {
-        return l.root > now;
+        return l.root > now || sleeping(now);
+    }
+
+    public boolean sleeping(int now) {
+        return l.asleepUntil > now;
+    }
+
+    public double bodyRadius() {
+        return .3 * scale();
+    }
+
+    public double bodyHeight() {
+        return (sneaking ? 1.5 : 1.8) * scale();
+    }
+
+    public double scale() {
+        return has(P34) ? t.pct(P34, "scale") : 1;
+    }
+
+    public void holdingSword(boolean value) {
+        swordInHand = value;
+    }
+
+    /** True once when the equipped sword has actually finished a charge. */
+    public boolean chargeCompleted(float fraction) {
+        boolean ready = swordInHand && !has(P24) && fraction >= .999;
+        boolean completed = ready && l.charging;
+        l.charging = swordInHand && !has(P24) && !ready;
+        l.fullSword = ready;
+        return completed;
+    }
+
+    public Readout feedback() {
+        return l.feedback;
     }
 
     public boolean hasted(int now) {
@@ -181,7 +215,8 @@ public final class Fighter {
                 + add(G01, "hp")
                 + add(P01, "hp")
                 + ore * t.v(P21, "hp")
-                + trees * t.v(G16, "hp");
+                + (trees - firstRings) * t.v(G16, "hp")
+                + firstRings * t.v(G16, "first");
     }
 
     public double sword() {
@@ -218,7 +253,15 @@ public final class Fighter {
     }
 
     public double crit() {
-        return Math.min(1, (add(S05, "crit") + add(G03, "crit") + add(P03, "crit")) / 100.0);
+        return critWithout(null);
+    }
+
+    public double critWithout(Augment card) {
+        double chance =
+                (card == S05 ? 0 : add(S05, "crit"))
+                        + (card == G03 ? 0 : add(G03, "crit"))
+                        + (card == P03 ? 0 : add(P03, "crit"));
+        return Math.min(1, chance / 100);
     }
 
     public double critFactor() {
@@ -297,6 +340,7 @@ public final class Fighter {
     }
 
     void newRound(boolean participant, boolean resetPhoenix) {
+        contributedThisRound = false;
         ready.clear();
         rootReady.clear();
         bellReady = 0;
@@ -313,6 +357,7 @@ public final class Fighter {
         respawnAt = 0;
         pose(start, Vec.ZERO.minus(start).horizontal().unit(), Vec.ZERO, true, false, false, 1.62);
         l.hp = maxHealth();
+        if (has(S01) && !respawn) feedback().highlight(now, t.v(S01, "hp"));
         l.snow = snowCap();
         l.jumps = maxJumps();
         l.born = now;
@@ -388,6 +433,31 @@ public final class Fighter {
                 landed,
                 allowBoost,
                 throwing;
+        // Short-lived combat state belongs to this life only.
+        int planted,
+                stepUntil,
+                jumpFrom = -100,
+                upperImmune,
+                parryUntil,
+                parryNext,
+                smashUntil,
+                contactTick = -200,
+                drawFrom,
+                drawUntil,
+                rushUntil,
+                asleepUntil,
+                awakeUntil,
+                drowsyUntil,
+                fairyUntil,
+                breachNext;
+        double approach;
+        boolean rising, lifted, windBreak, charging, fullSword, sprintNotified;
+        Vec wellAnchor;
+        Path fairy;
+        long fairyKey;
+        Techniques.WallCheck wall;
+        final Map<UUID, Techniques.Cuts> cuts = new HashMap<>();
+        final Readout feedback = new Readout();
         Vec prev;
         final Map<UUID, SwordLock> fast = new HashMap<>();
         final Map<UUID, Integer> immune = new HashMap<>(),

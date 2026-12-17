@@ -21,7 +21,7 @@ class StorageTest {
         s.reload();
         s.reload();
         assertEquals(35, s.rules().get(SILVER));
-        assertEquals(94, Augment.values().length);
+        assertEquals(99, Augment.values().length);
         s.odds(0, 0, 100);
         s.save("custom-1");
         s.load("fast");
@@ -53,8 +53,10 @@ class StorageTest {
         Files.writeString(cards, old);
         s.reload();
         String updated = Files.readString(cards);
-        assertTrue(updated.contains("94종 수치"));
-        for (var key : java.util.List.of("G31:", "G32:", "P31:", "P32:"))
+        assertTrue(updated.contains("99종 수치"));
+        for (var key :
+                java.util.List.of(
+                        "G31:", "G32:", "P31:", "P32:", "G33:", "G34:", "P33:", "P34:", "P35:"))
             assertTrue(updated.contains(key));
         assertFalse(s.tuning().enabled(Augment.G17));
         assertEquals(31, s.tuning().v(Augment.G17, "damage"));
@@ -102,6 +104,57 @@ class StorageTest {
     }
 
     @Test
+    void legacyValuesMigrateAfterValidationAndBackUpTheExactOriginalOnlyOnce() throws Exception {
+        var settings = new Settings(temp);
+        var file = temp.resolve("augments.yml");
+        var backup = temp.resolve("augments-before-2.0.yml");
+        String old =
+                """
+                # 증강 난투전 · 94종 수치
+
+                S06:
+                  resist: 30
+                S14:
+                  enabled: false
+                  speed: 15
+                  cd: 12
+                S15:
+                  height: 1
+                  damage: 4
+                P10:
+                  range: 1
+                  damage: 13
+                P11:
+                  range: 19
+                """;
+        String invalid = old + "P34:\n  scale: 0\n";
+        Files.writeString(file, invalid);
+        assertThrows(IllegalArgumentException.class, settings::reload);
+        assertEquals(invalid, Files.readString(file));
+        assertFalse(Files.exists(backup));
+        Files.writeString(file, old);
+        settings.reload();
+        assertEquals(old, Files.readString(backup));
+        String first = Files.readString(file);
+        var t = settings.tuning();
+        assertFalse(t.enabled(Augment.S14));
+        assertEquals(20, t.v(Augment.S06, "resist"));
+        assertEquals(70, t.v(Augment.S06, "brace"));
+        assertEquals(12, t.v(Augment.S14, "cd"));
+        assertEquals(3, t.v(Augment.S14, "boost"));
+        assertEquals(13, t.v(Augment.P10, "damage"));
+        assertEquals(19, t.v(Augment.P11, "range"));
+        assertEquals(4, t.ticks(Augment.P11, "delay"));
+        assertEquals(75, t.v(Augment.P34, "scale"));
+        settings.reload();
+        assertEquals(first, Files.readString(file));
+        Files.writeString(file, old.replace("resist: 30", "resist: 41"));
+        settings.reload();
+        assertEquals(41, settings.tuning().v(Augment.S06, "resist"));
+        assertEquals(old, Files.readString(backup));
+    }
+
+    @Test
     void wallSprintConfigMigratesOnceAndOnlyAfterValidation() throws Exception {
         var s = new Settings(temp);
         var cards = temp.resolve("augments.yml");
@@ -129,7 +182,9 @@ class StorageTest {
         assertEquals(20, s.tuning().v(Augment.P11, "range"));
         String updated = Files.readString(cards);
         assertTrue(updated.contains("민병대"));
-        assertFalse(updated.contains("sprint:"));
+        assertFalse(
+                org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(cards.toFile())
+                        .contains("G10.sprint"));
         assertTrue(updated.contains("wait:"));
         s.reload();
         assertEquals(updated, Files.readString(cards));
@@ -159,7 +214,7 @@ class StorageTest {
                         .getAsJsonObject();
         assertEquals(2, root.get("games").getAsInt());
         assertEquals(4, root.get("participants").getAsInt());
-        assertEquals(94, root.getAsJsonObject("cards").size());
+        assertEquals(99, root.getAsJsonObject("cards").size());
         try (var files = Files.list(temp.resolve("combat"))) {
             assertEquals(2, files.count());
         }

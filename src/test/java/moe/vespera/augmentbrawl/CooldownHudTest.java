@@ -192,8 +192,8 @@ class CooldownHudTest {
                 }
             }
         }
-        assertEquals(95 + FRAMES * 4 + 13 + 11 + 2 * SPACE_RANGE + 1, seen.size());
-        assertEquals(94, BELL_BURST);
+        assertEquals(100 + FRAMES * 4 + 13 + 11 + 2 * SPACE_RANGE + 1, seen.size());
+        assertEquals(99, BELL_BURST);
         for (Augment a : Augment.values()) {
             String id = a.name().toLowerCase(Locale.ROOT);
             assertTrue(files.containsKey(prefix + "items/" + id + ".json"));

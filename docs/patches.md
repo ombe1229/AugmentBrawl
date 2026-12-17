@@ -6,6 +6,18 @@
 
 These notes compare 18 retained source snapshots and playtest results. Versions before 1.8.2 were development builds. The first public GitHub release was 1.8.2.
 
+## 2.0.0 · 2026-12-17 · Breakable cover and combat techniques
+
+- The pool now has 99 augments. G33 Crimson Pursuit rewards three sword hits on one enemy. G34 Drowsy Quill makes a fully drawn arrow put its target to sleep. P33 Breakthrough protects a sprinting approach. P34 Shrink Engine changes body size, eye height and hitbox. P35 Follow-up Slash turns a forward air swing after a sprint hit into a dash. The five active augments still use the same two controls.
+- S02 and P32 break one cracked stone brick per charged sword strike or direct rocket hit, with a one-second cooldown. Fireworks resolve damage against cover before opening it. Copper supports, floors and walkways stay intact. The round restores broken blocks when it ends.
+- S06 braces after standing still. S14 rewards jumping from a ledge. S15 launches a target during a rising jump. S25 summons a fairy that waits for a useful heal. G16 grants 3 maximum HP on the first kill or assist of each regular round and 1 thereafter.
+- Swat G19 bees with a sword or time a G26 swing to deflect a frontal arrow. Dodge P09 afterimages. P10 needs an actual wall collision. P11 pauses for 0.2 seconds after its last outgoing hit. P12 previews a spring before placement. P18 banks a wave for the next sword hit. A rocket's direct hit and simultaneous blast count together for G22 and P15.
+- Draft previews reflect your build. Combat feedback shows actual healing, mitigation, marks and readiness. Seojun Yun contributed the line-of-sight and collision optimizations in [#1](https://github.com/vespera-moe/AugmentBrawl/pull/1) and [#2](https://github.com/vespera-moe/AugmentBrawl/pull/2).
+
+**Upgrading from 1.x**
+
+Back up the plugin folder and update the [icon pack and SHA-1](play.md#resource-pack). The first catalog migration saves the original as `augments-before-2.0.yml`. Compatible settings and disabled cards carry over. New cards start enabled. The old S06 default of 30% becomes 20% with a 70% brace. The migration removes `S14.speed`, `S15.height`, `S15.damage` and `P10.range`. See the [defaults](reference.md) for the replacement fields. The new arena uses `arena-foundry-id` and leaves the old world in place. Border sizes remain 32, 48, 64 and 80 blocks.
+
 ## 1.8.3 · 2026-12-17 · Java package migration
 
 - Gradle group `moe.vespera` and base package `moe.vespera.augmentbrawl`. Update imports and rebuild integrations that reference plugin classes directly.

@@ -37,22 +37,65 @@ final class OnHit {
         source.restored += applied;
         if (source != target && target.ally(source)) l.aid.put(source.id(), g.now);
         if (applied >= .5) g.arena.cue(Arena.Cue.HEAL, target.pos().up(1.05));
+        if (source.has(G04)) source.feedback().add(g.now, "추가 치유", Math.max(0, applied - base));
+        if (natural && target.has(S08) && g.now - l.lastFight < 100) {
+            target.feedback().add(g.now, "숨고르기", applied);
+            target.feedback().highlight(g.now, applied);
+            g.arena.signal(target, S08, target.pos());
+        }
         if (target.has(P18)) {
+            double need = t.v(P18, "threshold");
+            if (l.healing < need && l.healing + applied >= need)
+                g.arena.signal(target, P18, target.pos());
             l.healing += applied;
-            if (l.healing >= t.v(P18, "threshold") && proc(target, P18, path)) {
-                l.healing -= t.v(P18, "threshold");
-                Path next = path.child(target, P18);
-                Vec at = target.pos();
-                g.arena.ring(P18, at, t.v(P18, "radius"));
-                g.in(
-                        at,
-                        t.v(P18, "radius"),
-                        foe ->
-                                combat.effect(
-                                        target, foe, P18, t.v(P18, "damage"), next, false, at));
-            }
         }
         return applied;
+    }
+
+    private boolean receivesLight(Fighter target) {
+        if (target.hp() < target.maxHealth()) return true;
+        if (!target.has(S21) || t.v(S21, "ratio") <= 0) return false;
+        for (var s : target.l.shields)
+            if (s.skill == S21 && s.owner == target && s.expires > g.now)
+                return s.amount < t.v(S21, "cap");
+        return t.v(S21, "cap") > 0;
+    }
+
+    private void fairy(Fighter f) {
+        var life = f.l;
+        if (life.fairy == null) return;
+        if (g.now >= life.fairyUntil || !f.alive()) {
+            g.arena.hide(life.fairyKey);
+            life.fairy = null;
+            return;
+        }
+        Fighter other = null;
+        for (Fighter p : g.players) {
+            if (p == f
+                    || !p.alive()
+                    || !f.ally(p)
+                    || f.pos().distance(p.pos()) > t.v(S25, "radius")
+                    || !receivesLight(p)) continue;
+            if (other == null || p.hp() / p.maxHealth() < other.hp() / other.maxHealth()) other = p;
+        }
+        if (receivesLight(f) || other != null) {
+            Path path = life.fairy;
+            life.fairy = null;
+            f.trigger(S25, g.now);
+            g.arena.hide(life.fairyKey);
+            heal(f, f, t.v(S25, "heal"), path, false);
+            if (other != null)
+                combat.healFrom(f, other, t.v(S25, "heal"), path, S25, f.pos().up(1.18));
+            return;
+        }
+        if (g.now % 2 == 0) {
+            Vec shoulder = f.aim().horizontal().unit().rotate(1.57).times(.62);
+            g.arena.model(
+                    life.fairyKey,
+                    Arena.Model.FAIRY,
+                    f.pos().add(shoulder).up(1.3 * f.scale() + Math.sin(g.now * .23) * .10),
+                    f.aim());
+        }
     }
 
     void attack(Fighter f, Fighter e, Combat.Hit hit, double before, double dealt) {
@@ -60,22 +103,15 @@ final class OnHit {
         Path path = hit.path();
         var l = f.l;
         Vec impact = e.pos();
-        if (dealt > 0 && proc(f, S25, path)) {
-            Path next = path.child(f, S25);
-            heal(f, f, t.v(S25, "heal"), next, false);
-            g.players.stream()
-                    .filter(
-                            p ->
-                                    p != f
-                                            && p.alive()
-                                            && f.ally(p)
-                                            && p.hp() < p.maxHealth()
-                                            && f.pos().distance(p.pos()) <= t.v(S25, "radius"))
-                    .min(Comparator.comparingDouble(p -> p.hp() / p.maxHealth()))
-                    .ifPresent(
-                            p ->
-                                    combat.healFrom(
-                                            f, p, t.v(S25, "heal"), next, S25, f.pos().up(1.18)));
+        if (dealt > 0
+                && l.fairy == null
+                && f.ready(S25, now)
+                && !path.contains(f, S25)
+                && t.v(S25, "heal") > 0) {
+            l.fairy = path.child(f, S25);
+            l.fairyUntil = now + t.ticks(S25, "time");
+            l.fairyKey = g.nextId();
+            fairy(f);
         }
         if (f.has(G17) && dealt > 0 && !path.contains(f, G17)) {
             var hits = l.storm.computeIfAbsent(e.id(), k -> new ArrayDeque<>());
@@ -129,7 +165,10 @@ final class OnHit {
                 g.fields.zone(f, G21, f.pos(), path.child(f, G21));
             }
         }
-        if (f.has(P15) && dealt > 0 && !path.contains(f, P15)) {
+        Combat.Rocket rocket = hit.rocket();
+        boolean firstPacket = rocket == null || !rocket.hurt;
+        if (rocket != null && dealt > 0) rocket.hurt = true;
+        if (f.has(P15) && firstPacket && dealt > 0 && !path.contains(f, P15)) {
             Integer prev = l.lightning.put(e.id(), now);
             if (prev != null && now - prev <= t.ticks(P15, "window") && proc(f, P15, path)) {
                 l.lightning.remove(e.id());
@@ -202,6 +241,7 @@ final class OnHit {
     void tick(Fighter f) {
         int now = g.now;
         var l = f.l;
+        fairy(f);
         // Dealing damage affects regeneration, but only health loss interrupts G10.
         if (f.has(G10)
                 && now - l.lastHealthLoss >= t.ticks(G10, "wait")
@@ -221,8 +261,11 @@ final class OnHit {
             if ((quiet - delay) % 20 == 0 && l.hp < f.maxHealth())
                 heal(f, f, f.maxHealth() * .05, g.path(), true);
         }
-        if (f.has(P06) && (now - l.born) % 20 == 0)
-            heal(f, f, f.maxHealth() * t.pct(P06, "regen"), g.path().child(f, P06), false);
+        if (f.has(P06) && (now - l.born) % 20 == 0) {
+            double applied =
+                    heal(f, f, f.maxHealth() * t.pct(P06, "regen"), g.path().child(f, P06), false);
+            f.feedback().add(now, "재생", applied);
+        }
         if (!l.hibernateUsed && quiet >= t.ticks(P20, "wait") && f.trigger(P20, now)) {
             l.hibernateUsed = true;
             heal(f, f, t.v(P20, "heal"), g.path().child(f, P20), false);

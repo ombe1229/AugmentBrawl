@@ -81,6 +81,7 @@ final class PlayerState {
         y.set("flying", p.isFlying());
         y.set("fall", p.getFallDistance());
         y.set("velocity", p.getVelocity());
+        y.set("scale", original(p, Attribute.SCALE, 1));
         y.set("reach", original(p, Attribute.ENTITY_INTERACTION_RANGE, 3));
         y.set("step", original(p, Attribute.STEP_HEIGHT, .6));
         y.set("attack", original(p, Attribute.ATTACK_SPEED, 4));
@@ -148,6 +149,7 @@ final class PlayerState {
             p.clearActivePotionEffects();
             for (Object effect : y.getList("effects", List.of()))
                 p.addPotionEffect((PotionEffect) effect);
+            if (y.contains("scale")) base(p, Attribute.SCALE, y.getDouble("scale"));
             base(p, Attribute.ENTITY_INTERACTION_RANGE, y.getDouble("reach"));
             base(p, Attribute.STEP_HEIGHT, y.getDouble("step"));
             base(p, Attribute.ATTACK_SPEED, y.getDouble("attack"));

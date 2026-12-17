@@ -155,7 +155,12 @@ final class Ui {
         SPECTRAL_ARROW,
         AMETHYST_SHARD,
         CROSSBOW,
-        FIREWORK_ROCKET
+        FIREWORK_ROCKET,
+        RED_DYE,
+        PURPLE_BED,
+        SHIELD,
+        RABBIT_FOOT,
+        NETHERITE_SWORD
     };
 
     private Ui() {}

@@ -65,7 +65,7 @@ class CatalogTest extends Fixture {
             case S05 -> eq(.2, a.crit());
             case S06 -> {
                 swing(b, a);
-                eq(-.231, velocity.z());
+                eq(-.264, velocity.z());
             }
             case S07 -> {
                 g.flights.bow(b, 1);
@@ -107,12 +107,17 @@ class CatalogTest extends Fixture {
             case S14 -> {
                 pose(a, Vec.ZERO.up(1), z, z, true, false, false);
                 advance(1);
-                eq(1.15, a.speed(g.now));
+                eq(1, a.speed(g.now));
+                g.motion.jump(a, false);
+                eq(.345, velocity.z());
             }
             case S15 -> {
-                pose(b, 0, 1, 2);
+                g.motion.jump(a, false);
+                pose(a, 0, .42, 0);
+                advance(1);
                 swing(a, b);
-                eq(84, b.hp());
+                eq(88, b.hp());
+                eq(.42 * Math.sqrt(1.6), velocity.y());
             }
             case S16 -> {
                 land();
@@ -265,7 +270,7 @@ class CatalogTest extends Fixture {
             }
             case G16 -> {
                 hit(a, b, 100);
-                eq(101, a.maxHealth());
+                eq(103, a.maxHealth());
             }
             case G17 -> {
                 hit(a, b, 30);
@@ -278,7 +283,9 @@ class CatalogTest extends Fixture {
             }
             case G19 -> {
                 hit(b, a, 2);
-                advance(7);
+                advance(t.ticks(G19, "delay") - 1);
+                eq(100, b.hp());
+                advance(8);
                 eq(94, b.hp());
             }
             case G20 -> {
@@ -385,20 +392,24 @@ class CatalogTest extends Fixture {
                 eq(80.2, b.hp());
             }
             case P10 -> {
-                wallX = .9;
+                wallX = 2.3;
+                pose(b, 2, 0, 0);
                 swing(a, b);
                 assertTrue(b.rooted(g.now));
                 eq(80, b.hp());
             }
             case P11 -> {
                 arrow();
-                advance(2);
+                eq(88, b.hp());
+                advance(2 + t.ticks(P11, "delay"));
                 eq(81.4, b.hp());
             }
             case P12 -> {
                 a.l.hp = 60;
                 crouch();
-                advance(20);
+                assertNotNull(a.l.wellAnchor);
+                pose(a, 0, 0, 0);
+                advance(21);
                 eq(66, a.hp());
             }
             case P13 -> {
@@ -429,7 +440,9 @@ class CatalogTest extends Fixture {
             case P18 -> {
                 a.l.hp = 50;
                 g.combat.heal(a, a, 20, g.path(), false);
-                eq(90, b.hp());
+                eq(100, b.hp());
+                assertTrue(swing(a, b));
+                eq(78, b.hp());
             }
             case P19 -> {
                 hit(b, a, 25);
@@ -523,6 +536,38 @@ class CatalogTest extends Fixture {
                 assertFalse(g.flights.bow(a, 1));
                 advance(2);
                 eq(94.6, b.hp());
+            }
+            case G33 -> {
+                for (int i = 0; i < 3; i++) {
+                    if (i > 0) advance(8);
+                    assertTrue(swing(a, b));
+                }
+                eq(64, b.hp());
+                advance(60);
+                eq(58, b.hp());
+            }
+            case G34 -> {
+                arrow();
+                assertFalse(b.sleeping(g.now));
+                advance(t.ticks(G34, "delay"));
+                assertTrue(b.sleeping(g.now));
+            }
+            case P33 -> {
+                pose(b, 0, 0, 11);
+                run(3);
+                assertTrue(a.l.rushUntil > g.now);
+                g.flights.bow(b, 1);
+                advance(6);
+                eq(95.8, a.hp());
+            }
+            case P34 -> eq(.75, a.scale());
+            case P35 -> {
+                pose(a, Vec.ZERO, z, z, true, false, true);
+                assertTrue(swing(a, b));
+                advance(4);
+                assertTrue(g.flights.armSwing(a));
+                eq(3, a.pos().z());
+                eq(80.2, b.hp());
             }
             case P32 -> {
                 arrow();

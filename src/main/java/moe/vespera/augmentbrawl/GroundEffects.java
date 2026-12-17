@@ -19,6 +19,7 @@ final class GroundEffects {
     private record Layer(Material material, int team) {
         int priority() {
             return switch (material) {
+                case AIR -> 0;
                 case BLUE_ICE -> 5;
                 case ICE -> 4;
                 case HONEY_BLOCK -> 3;
@@ -28,6 +29,7 @@ final class GroundEffects {
         }
     }
 
+    private static final Layer BREACH = new Layer(AIR, 0);
     private static final Layer WALL = new Layer(BLUE_ICE, 0);
 
     private static final class Cell {
@@ -124,6 +126,21 @@ final class GroundEffects {
         changed.add(b);
     }
 
+    boolean breach(Block b) {
+        if (owns(b)
+                || b.getType() != CRACKED_STONE_BRICKS
+                || Terrain.block(b.getX(), b.getY() - Terrain.BASE, b.getZ())
+                        != CRACKED_STONE_BRICKS) return false;
+        // Melting an ice wall over a breach must reveal air. Only round end restores the brick.
+        put(b, BREACH);
+        return true;
+    }
+
+    private boolean open(Block b) {
+        Cell cell = cells.get(b);
+        return cell != null && cell.current.getMaterial() == AIR && b.isEmpty();
+    }
+
     void wall(Block b) {
         put(b, WALL);
     }
@@ -155,6 +172,7 @@ final class GroundEffects {
                     double dy = center.y() - y;
                     if (drop > 0 && horizontal + dy * dy > radius * radius) break;
                     Block floor = world.getBlockAt(x, Terrain.BASE + y - 1, z);
+                    if (open(floor)) break;
                     Block above = floor.getRelative(BlockFace.UP);
                     if (!above.isEmpty() && !bush(above)) break;
                     if (!owns(floor) && floor.getType() != base) break;

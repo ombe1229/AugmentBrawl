@@ -472,7 +472,15 @@ final class Menus implements Listener {
             if (a == null) continue;
             s.put(
                     10 + 3 * i,
-                    card(a, g.tuning(), g.rules(), app.icons(p), "클릭하여 선택"),
+                    card(
+                            a,
+                            g.tuning(),
+                            g.rules(),
+                            app.icons(p),
+                            "클릭하여 선택",
+                            Readout.preview(g.player(p.getUniqueId()), a).stream()
+                                    .map(line -> txt(line, MINT))
+                                    .toList()),
                     c -> {
                         if (d.pick(slot)) {
                             p.closeInventory();

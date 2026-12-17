@@ -31,7 +31,12 @@ Run each command separately after combat starts. Skip cards already owned. Use `
 
 | Test | Commands | Expected result |
 | --- | --- | --- |
-| Return | `/ab give P11` | A fully drawn arrow returns after 20 blocks in open space. Fire again after a hit. |
+| Return | `/ab give P11` | A fully drawn arrow returns after 20 blocks in open space. After the last hit it pauses for 0.2 seconds. Sidestep to steer it back. |
+| Breach | `/ab give S02`, `/ab give P32` | Strike a cracked stone brick with a fully charged sword or hit it with a rocket. Each breaks one block. The next shot can pass through. |
+| Pursuit | `/ab give G33`, `/ab give P35` | Land three sword hits in four seconds. Sprint at the bleeding target. After a sprint hit, move forward and swing into open air to dash. |
+| Sleep | `/ab give G34` | A fully drawn shot puts the target to sleep after 0.7 seconds. Damage wakes it. |
+| Size | `/ab give P34` | Check the lower eye level and smaller hitbox with F3+B. |
+| Approach | `/ab give P33` | Sprint three blocks towards a visible enemy with your sword drawn. A moving ring reduces incoming damage from distant arrows and sword waves for two seconds. |
 | Sightline | `/ab give P31`, `/ab give P25`, `/ab give P32` | Hold and release the bow. Check the clear center and a second player’s fireworks view, then turn after firing. |
 | Landing | `/ab give S10`, `/ab give P08` | Drop at least two blocks. Enemies within four blocks take three damage per block, up to 30. Cooldown is six seconds. |
 | Speed | `/ab give G10` | Wait three seconds after spawning or losing HP. Attacking or losing only shield retains the 30% speed boost. |
@@ -48,14 +53,18 @@ With the pack, cooldown icons above the hearts show seconds remaining and bright
 
 Your own shot particles thin out near the crosshair automatically. `/ab fx` adjusts general effect density. `/ab sound 35` sets volume to 35%, `/ab sound 0` mutes effects and `/ab sound 100` restores them.
 
+## Upgrading from 1.x
+
+Back up the plugin folder before switching versions. The first successful catalog upgrade saves the previous file as `augments-before-2.0.yml`. The new arena has its own world ID. The old world stays on disk. If you roll back, restore the matching catalog, JAR and pack together.
+
 ## Resource pack
 
-Host `AugmentBrawl-Icons-1.8.3.zip` where clients can reach it. Replace the example host in `server.properties`, keep the path and pack ID, and calculate SHA-1 from the actual ZIP.
+Host `AugmentBrawl-Icons-2.0.0.zip` where clients can reach it. Replace the example host in `server.properties`, keep the path and pack ID, and calculate SHA-1 from the actual ZIP.
 
 ```properties
 resource-pack=https://example.org/augmentbrawl/icons.zip
 resource-pack-id=3d36ef44-8bdb-56e1-ad1b-af258f52f962
-resource-pack-sha1=70e9e9c05c9ca4283980e7f909cae3507a51cf05
+resource-pack-sha1=f3a688a255a6107f3a29b211a83108b815968490
 require-resource-pack=false
 ```
 

@@ -63,8 +63,14 @@ final class HealthBars {
         }
 
         Component gauge(String symbol) {
+            return gauge(symbol, 0);
+        }
+
+        Component gauge(String symbol, int highlighted) {
+            int lit = Math.clamp(highlighted, 0, filled);
             return Component.empty()
-                    .append(txt(symbol.repeat(filled), tint))
+                    .append(txt(symbol.repeat(filled - lit), tint))
+                    .append(txt(symbol.repeat(lit), WHITE))
                     .append(txt(symbol.repeat(trailing), GOLD))
                     .append(txt(symbol.repeat(cells - filled - trailing), EMPTY));
         }
@@ -146,7 +152,8 @@ final class HealthBars {
             }
             Bar bar = bars.computeIfAbsent(f.id(), key -> new Bar());
             Meter meter = meter(f, now, 24);
-            Vec at = f.pos().up(f.sneaking() ? 2.08 : 2.43);
+            Vec at =
+                    f.pos().up((f.sneaking() ? 1.5 : 1.8) * f.scale() + (f.sneaking() ? .58 : .63));
             if (bar.label == null || !bar.label.isValid()) {
                 bar.label = create(at, meter);
                 bar.viewers.clear();

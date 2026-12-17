@@ -43,6 +43,29 @@ final class Terrain {
         int band = az / 16;
         int row = az % 16;
         int col = ax % 16;
+        // Foundry courtyards repeat as the host expands the square. The copper posts
+        // and their approach steps remain after all exposed panels have been broken.
+        if (y < 2) {
+            boolean east = col == 6 && row >= 1 && row <= 3;
+            boolean north = row == 6 && col >= 1 && col <= 4;
+            boolean outer = col == 13 && row >= 4 && row <= 6;
+            boolean flank = row == 13 && col >= 1 && col <= 3;
+            if (east || north || outer || flank) {
+                boolean panel =
+                        east && row != 2
+                                || north && (col == 2 || col == 3)
+                                || outer && row == 5
+                                || flank && col == 2;
+                if (panel) return CRACKED_STONE_BRICKS;
+                if (y == 0) return CHISELED_DEEPSLATE;
+                return (east || flank) ? WAXED_OXIDIZED_COPPER : WAXED_CUT_COPPER;
+            }
+            if (y == 0
+                    && ((col == 7 && row == 2)
+                            || (row == 7 && (col == 1 || col == 4))
+                            || (col == 14 && (row == 4 || row == 6))
+                            || (row == 14 && (col == 1 || col == 3)))) return POLISHED_ANDESITE;
+        }
         if (row >= 8 && row <= 10 && col <= 13) {
             int h = Math.min(4, 14 - col);
             if (y >= h || col < 8 && y < 3) return AIR;
@@ -86,7 +109,8 @@ final class Terrain {
                     continue;
                 int floor = 4;
                 while (floor >= -4 && block(x, floor, z) == AIR) floor--;
-                if (floor >= -1) points.add(new Vec(x + .5, floor + 1, z + .5));
+                if (floor >= -1 && block(x, floor, z) != CRACKED_STONE_BRICKS)
+                    points.add(new Vec(x + .5, floor + 1, z + .5));
             }
         return List.copyOf(points);
     }

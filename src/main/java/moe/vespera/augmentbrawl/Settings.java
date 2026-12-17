@@ -87,31 +87,63 @@ final class Settings {
         y.setComments(a.name(), List.of(a.grade.label + "  " + a.title + " · " + a.kind.label));
     }
 
-    private static boolean addRangedCards(YamlConfiguration y) {
-        boolean added = false;
-        for (Augment a : List.of(Augment.G31, Augment.G32, Augment.P31, Augment.P32)) {
-            if (y.contains(a.name())) continue;
-            writeCard(y, a);
-            added = true;
-        }
-        if (added) {
-            var header = new ArrayList<>(y.options().getHeader());
-            header.replaceAll(
-                    line ->
-                            "증강 난투전 · 90종 수치".equals(line)
-                                    ? "증강 난투전 · " + Augment.values().length + "종 수치"
-                                    : line);
-            y.options().setHeader(header);
-        }
-        return added;
-    }
-
-    private static boolean migrateReachPenalties(YamlConfiguration y) {
+    /** Merge the current schema after a validated read. Retain all compatible host overrides. */
+    private static boolean upgradeCatalog(YamlConfiguration y) {
         boolean changed = false;
-        for (var a : List.of(Augment.G05, Augment.P05)) {
-            var section = y.getConfigurationSection(a.name());
-            if (section == null || section.contains("attackPenalty")) continue;
-            section.set("attackPenalty", a.defaults.get("attackPenalty"));
+        for (var a : Augment.values()) {
+            String id = a.name();
+            if (!y.contains(id)) {
+                writeCard(y, a);
+                changed = true;
+                continue;
+            }
+            var fields = y.getConfigurationSection(id);
+            if (fields == null) throw new IllegalArgumentException(id + " 설정 형식 오류");
+            var retired =
+                    switch (a) {
+                        case S14 -> List.of("speed");
+                        case S15 -> List.of("height", "damage");
+                        case P10 -> List.of("range");
+                        default -> List.<String>of();
+                    };
+            for (String key : retired)
+                if (fields.contains(key)) {
+                    fields.set(key, null);
+                    changed = true;
+                }
+            if (a == Augment.S06
+                    && !fields.contains("brace")
+                    && fields.get("resist") instanceof Number
+                    && fields.getDouble("resist") == 30) {
+                fields.set("resist", a.defaults.get("resist"));
+                changed = true;
+            }
+            for (var e : a.defaults.entrySet())
+                if (!fields.contains(e.getKey())) {
+                    fields.set(e.getKey(), e.getValue());
+                    changed = true;
+                }
+            var notes = new ArrayList<>(y.getComments(id));
+            for (int i = 0; i < notes.size(); i++) {
+                String line = notes.get(i);
+                if (line != null && line.startsWith(a.grade.label + "  " + a.title + " · ")) {
+                    String current = a.grade.label + "  " + a.title + " · " + a.kind.label;
+                    if (!line.equals(current)) {
+                        notes.set(i, current);
+                        y.setComments(id, notes);
+                        changed = true;
+                    }
+                }
+            }
+        }
+        var header = new ArrayList<>(y.options().getHeader());
+        header.replaceAll(
+                line ->
+                        line != null && line.matches("증강 난투전 · [0-9]+종 수치")
+                                ? "증강 난투전 · " + Augment.values().length + "종 수치"
+                                : line);
+        if (!header.equals(y.options().getHeader())) {
+            y.options().setHeader(header);
             changed = true;
         }
         return changed;
@@ -161,11 +193,14 @@ final class Settings {
         Rules r = readRules(read(base));
         var catalog = read(cards);
         boolean migrated = migrateG10(catalog);
-        migrated |= addRangedCards(catalog);
-        migrated |= migrateReachPenalties(catalog);
+        migrated |= upgradeCatalog(catalog);
         Tuning t = readTuning(catalog);
         r.check(t);
-        if (migrated) LocalFiles.write(cards, catalog.saveToString());
+        if (migrated) {
+            Path backup = directory.resolve("augments-before-2.0.yml");
+            if (Files.notExists(backup)) Files.copy(cards, backup);
+            LocalFiles.write(cards, catalog.saveToString());
+        }
         defaults = r;
         current = r.copy();
         tuning = t;

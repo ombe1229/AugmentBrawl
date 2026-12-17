@@ -32,10 +32,19 @@ public final class Motion {
             Vec v = forward(f).times(.26).up(.47);
             g.arena.velocity(f, v, REPLACE);
             g.arena.cue(JUMP, f.pos());
-        } else if (f.has(S11) && l.sprintRun >= t.v(S11, "sprint")) {
-            g.arena.velocity(f, forward(f).times(.115 * t.v(S11, "boost")), ADD);
-            g.arena.cue(BOOST, f.pos());
-            l.sprintRun = 0;
+        } else {
+            l.jumpFrom = g.now;
+            l.lifted = false;
+            double boost = f.has(S11) && l.sprintRun >= t.v(S11, "sprint") ? t.v(S11, "boost") : 0;
+            if (l.stepUntil > g.now) {
+                boost = Math.max(boost, t.v(S14, "boost"));
+                l.stepUntil = 0;
+            }
+            if (boost > 0) {
+                g.arena.velocity(f, forward(f).times(.115 * boost), ADD);
+                g.arena.cue(BOOST, f.pos());
+                l.sprintRun = 0;
+            }
         }
     }
 
@@ -43,6 +52,12 @@ public final class Motion {
         int now = g.now;
         var l = f.l;
         double moved = f.pos().horizontal().distance(l.prev.horizontal());
+        l.rising = !f.grounded && f.pos().y() > l.prev.y() + .005 && now - l.jumpFrom <= 8;
+        if (f.has(S06)) {
+            l.planted = f.grounded && moved < .015 && f.move.length() < .05 ? l.planted + 1 : 0;
+            if (l.planted == t.ticks(S06, "charge") && f.ready(S06, now))
+                g.arena.signal(f, S06, f.pos());
+        }
         if (moved > 2) moved = 0;
         if (f.grounded) {
             l.jumps = f.maxJumps();
@@ -51,8 +66,8 @@ public final class Motion {
                     && l.wasGround
                     && f.pos().y() - l.prev.y() > .55
                     && f.trigger(S14, now)) {
-                f.haste(S14, now + t.ticks(S14, "time"));
-                g.arena.cue(HASTE, f.pos());
+                l.stepUntil = now + t.ticks(S14, "time");
+                g.arena.cue(BOOST, f.pos());
             }
             l.high = f.pos().y();
         } else {
@@ -64,6 +79,10 @@ public final class Motion {
             }
         }
         if (f.grounded && f.sprinting) {
+            if (f.has(S04) && !l.sprintNotified && moved > .01) {
+                g.arena.signal(f, S04, f.pos());
+                l.sprintNotified = true;
+            }
             l.sprintRun += moved;
             if (f.has(P09) && l.sprintRun >= t.v(P09, "sprint") && f.ready(P09, now)) {
                 l.echoUntil = now + t.ticks(P09, "window");
@@ -77,7 +96,7 @@ public final class Motion {
             l.sprintRun = 0;
             if (l.wasSprint) l.sprintEnd = now;
         }
-        if (f.sneaking) {
+        if (f.sneaking && !f.sleeping(now)) {
             if (!l.wasCrouch) l.crouchStart = now;
             if (f.grounded && !l.wasCrouch && now - l.sprintEnd <= 5 && f.trigger(G14, now)) {
                 l.narrowUntil = now + t.ticks(G14, "time");
@@ -85,18 +104,36 @@ public final class Motion {
             }
             if (f.has(G11) && now - l.crouchStart >= t.ticks(G11, "charge"))
                 l.aimUntil = now + t.ticks(G11, "window");
-            if (l.holdStill < 0 || moved > .015 || !f.grounded) l.holdStill = now;
-            if (f.has(P12) && now - l.holdStill >= t.ticks(P12, "charge") && f.trigger(P12, now)) {
-                g.fields.zone(f, P12, f.pos(), g.path().child(f, P12));
-                l.holdStill = now;
+            if (f.has(P12) && f.ready(P12, now)) {
+                if (!f.grounded || moved > .015) {
+                    l.holdStill = -1;
+                    l.wellAnchor = null;
+                } else {
+                    if (l.holdStill < 0) l.holdStill = now;
+                    if (l.wellAnchor == null && now - l.holdStill >= t.ticks(P12, "charge")) {
+                        l.wellAnchor = f.pos();
+                        g.arena.signal(f, P12, f.pos());
+                    }
+                    if (l.wellAnchor != null
+                            && (now - l.holdStill - t.ticks(P12, "charge")) % 8 == 0
+                            && now - l.holdStill > t.ticks(P12, "charge"))
+                        g.arena.signal(f, P12, l.wellAnchor);
+                }
             }
         } else {
+            if (l.wellAnchor != null
+                    && f.grounded
+                    && !f.sleeping(now)
+                    && f.pos().distance(l.wellAnchor) < .08
+                    && f.trigger(P12, now))
+                g.fields.zone(f, P12, l.wellAnchor, g.path().child(f, P12));
+            l.wellAnchor = null;
             l.crouchStart = -1;
             l.holdStill = -1;
         }
         l.wasGround = f.grounded;
         l.wasSprint = f.sprinting;
-        l.wasCrouch = f.sneaking;
+        l.wasCrouch = f.sneaking && !f.sleeping(now);
         l.prev = f.pos();
     }
 
@@ -139,6 +176,7 @@ public final class Motion {
     public Result activate(Fighter f, int slot) {
         Augment id = f.loadout.slot(slot);
         if (id == null || !f.alive()) return Result.NOT_EQUIPPED;
+        if (f.sleeping(g.now)) return Result.INVALID;
         if (!f.ready(id, g.now)) return Result.COOLDOWN;
         switch (id) {
             case S30 -> {
@@ -179,7 +217,7 @@ public final class Motion {
         int i = 1;
         for (; i <= steps; i++) {
             Vec p = f.pos().add(direction.times(Math.min(range, i / 16.0)));
-            if (!Arena.constrain(at, p, g.half()).equals(p) || !g.arena.clear(p)) break;
+            if (!Arena.constrain(at, p, g.half()).equals(p) || !g.arena.clear(p, f.scale())) break;
             at = p;
         }
         int mode = g.rules.get(DASH);
@@ -212,10 +250,10 @@ public final class Motion {
         if (frame == null) return false;
         Vec at = frame.pos();
         int mode = g.rules.get(REWIND);
-        if (mode == 0 && !g.arena.clear(at)) at = closest(at, false);
-        else if (mode != 0 && (!at.inside(g.half() - .3) || !g.arena.standable(at))) {
+        if (mode == 0 && !g.arena.clear(at, f.scale())) at = closest(at, false, f.scale());
+        else if (mode != 0 && (!at.inside(g.half() - .3) || !g.arena.standable(at, f.scale()))) {
             if (mode == 2) return false;
-            at = mode == 3 ? f.pos() : closest(at.clamp(g.half() - .4), true);
+            at = mode == 3 ? f.pos() : closest(at.clamp(g.half() - .4), true, f.scale());
         }
         if (at == null) return false;
         g.arena.link(P29, f.pos(), at);
@@ -226,7 +264,7 @@ public final class Motion {
         return true;
     }
 
-    private Vec closest(Vec root, boolean safe) {
+    private Vec closest(Vec root, boolean safe, double scale) {
         Vec nearest = null;
         double best = Double.POSITIVE_INFINITY;
         for (int r = 1; r <= 16 && r * r * .25 < best; r++) {
@@ -239,8 +277,8 @@ public final class Motion {
                         if (sq >= best) continue;
                         Vec p = root.add(x * .5, y * .5, z * .5);
                         if (safe
-                                ? (p.inside(g.half() - .3) && g.arena.standable(p))
-                                : g.arena.clear(p)) {
+                                ? (p.inside(g.half() - .3) && g.arena.standable(p, scale))
+                                : g.arena.clear(p, scale)) {
                             nearest = p;
                             best = sq;
                         }

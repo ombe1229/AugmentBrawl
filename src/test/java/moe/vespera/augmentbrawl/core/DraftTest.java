@@ -15,9 +15,9 @@ class DraftTest {
         Tuning t = new Tuning();
         for (var tier : Grade.values())
             assertEquals(
-                    tier == Grade.SILVER ? 30 : 32,
+                    tier == Grade.SILVER ? 30 : tier == Grade.GOLD ? 34 : 35,
                     Arrays.stream(Augment.values()).filter(a -> a.grade == tier).count());
-        assertEquals(94, CAP.max);
+        assertEquals(99, CAP.max);
         assertEquals(5, Arrays.stream(Augment.values()).filter(Augment::active).count());
         for (Augment a : Augment.values()) {
             assertFalse(t.description(a).contains("{"));

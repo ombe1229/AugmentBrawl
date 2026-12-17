@@ -84,6 +84,8 @@ class RangedTest extends Fixture {
         advance(7);
         assertEquals(1, events.size());
         assertTrue(g.flights.holdBow(a, 26));
+        advance(t.ticks(P11, "delay"));
+        assertEquals(List.of(P31, P31), events.stream().map(Combat.Hit::skill).toList());
         advance(3);
         assertEquals(List.of(P31, P31, P11), events.stream().map(Combat.Hit::skill).toList());
         assertEquals(100 - 12 * .45 * 2.55, b.hp(), 1e-6);
@@ -99,6 +101,8 @@ class RangedTest extends Fixture {
         assertEquals(3, impacts.size());
         assertEquals(1, warnings);
         assertEquals(1, a.oreHits);
+        assertEquals(100 - 12 * .45 * 1.25 * (.8 + .35), b.hp(), 1e-6);
+        advance(t.ticks(P11, "delay"));
         double direct = 12 * .45 * 1.25 * (.8 + .35 + .55 * .8);
         assertEquals(100 - direct, b.hp(), 1e-6);
         advance(30);

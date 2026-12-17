@@ -44,6 +44,29 @@ class Fixture implements Arena {
         pose(d, -7, 0, -7);
     }
 
+    /** Rebuild the immutable participant list for three-way collision tests. */
+    void freeForAll() {
+        g.close();
+        users.clear();
+        a = add("Alpha", 1);
+        b = add("Bravo", 2);
+        c = add("Charlie", 3);
+        g =
+                new Battle(
+                        rules,
+                        t,
+                        users,
+                        Set.of(a.id(), b.id(), c.id()),
+                        this,
+                        new Random(0),
+                        false,
+                        false,
+                        0);
+        pose(a, 0, 0, 0);
+        pose(b, 0, 0, 2);
+        pose(c, 0, 0, 5);
+    }
+
     Fighter add(String name, int team) {
         var f = new Fighter(UUID.nameUUIDFromBytes(name.getBytes()), name, team, rules, t);
         users.add(f);

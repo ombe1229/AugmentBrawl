@@ -143,6 +143,33 @@ class EffectsTest {
     }
 
     @Test
+    void crescentAndCutsRespectTheShooterAndLowDensityMode() {
+        var owner = game.player(a.getUniqueId());
+        owner.pose(Vec.ZERO, new Vec(0, 0, 1), Vec.ZERO, true, false, false, 1.62);
+        Vec point = owner.eye().add(0, 0, 5);
+        arena.signal(owner, G34, point);
+        assertTrue(a.points.isEmpty());
+        assertEquals(8, b.points.size());
+        assertTrue(b.points.stream().allMatch(p -> p.pos.distance(point) < .29));
+
+        Feedback.toggle(b);
+        game.tick();
+        b.clearFrame();
+        arena.signal(owner, G34, point);
+        assertEquals(1, b.points.size());
+        for (int n = 1; n <= 3; n++) {
+            game.tick();
+            a.clearFrame();
+            b.clearFrame();
+            arena.slashes(point, n);
+            assertEquals(n, a.streaks.size());
+            assertEquals(List.of(Material.REDSTONE_BLOCK), a.fragments);
+            assertTrue(b.streaks.isEmpty() && b.fragments.isEmpty());
+            assertEquals(n, b.points.size());
+        }
+    }
+
+    @Test
     void personalisedGainAndDensityKeepTheTelegraphVisible() {
         assertTrue(b.performCommand("ab fx"));
         assertTrue(b.performCommand("ab sound 25"));
@@ -891,7 +918,7 @@ class EffectsTest {
         assertEquals(68, enemy.hp(), .001);
         assertTrue(game.grant(f.id(), P11));
         game.battle().flights().bow(f, 1);
-        for (int j = 0; j < 5; j++) game.tick();
+        for (int j = 0; j < 5 + t.ticks(P11, "delay"); j++) game.tick();
         assertTrue(a.heard("entity.arrow.hit_player"));
         assertTrue(a.heard("item.trident.return"));
         assertTrue(a.heard("block.amethyst_block.hit"));

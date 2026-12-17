@@ -186,7 +186,15 @@ final class CooldownHud {
                                         ? "피해 후 대기"
                                         : a == Augment.S21 ? "비전투 보호막" : "비전투 대기";
                         case REFILL -> "눈덩이 충전";
-                        case MAIN -> a == Augment.P14 ? "부활" : "쿨타임";
+                        case MAIN ->
+                                switch (a) {
+                                    case P14 -> "부활";
+                                    case S02, P32 -> "엄폐물 파괴";
+                                    case P18 -> "파동";
+                                    case S06 -> "버티기";
+                                    case G26 -> "자동 방어·반사";
+                                    default -> "쿨타임";
+                                };
                     };
             String status =
                     switch (timer.state()) {

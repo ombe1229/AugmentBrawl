@@ -38,7 +38,7 @@ public record Cooldown(
             if (a == P17) {
                 result.add(timer(a, Part.SHIELD, f.bellReady - now, f.t.cd(a)));
                 result.add(timer(a, Part.BURST, f.remaining(a, now), f.t.cd(a)));
-            } else if (a == P10 || a == G28 || a == P24) {
+            } else if (a == P10 || a == G28 || a == P24 || a == S15) {
                 result.add(targets(f, a, players, now));
             } else {
                 Cooldown timer = single(f, a, now);
@@ -65,6 +65,8 @@ public record Cooldown(
         if (a == S26) return timer(a, Part.REFILL, f.snowIn(now), f.snowInterval());
         if (a == P14) return condition(a, f.phoenix ? State.NEXT_ROUND : State.READY);
         if (a == G29 && f.pearlInFlight()) return condition(a, State.IN_FLIGHT);
+        if (a == P32)
+            return timer(a, Part.MAIN, life.breachNext - now, tuning.ticks(a, "interval"));
         if (!a.defaults.containsKey("cd")) return null;
 
         int remaining = f.remaining(a, now);
@@ -95,6 +97,7 @@ public record Cooldown(
             var lock = a == P24 ? target.l.fast.get(owner.id()) : null;
             int expires =
                     switch (a) {
+                        case S15 -> target.l.upperImmune;
                         case P10 -> owner.rootReady.getOrDefault(target.id(), 0);
                         case G28 -> owner.honeyReady.getOrDefault(target.id(), 0);
                         case P24 -> lock == null ? 0 : lock.readyAt();

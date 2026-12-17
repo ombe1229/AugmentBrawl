@@ -32,7 +32,7 @@ public final class Tuning {
         if (!numbers.get(a).containsKey(field)) throw new IllegalArgumentException(a + "." + field);
         double max =
                 switch (field) {
-                    case "reduction", "resist", "slow", "penalty" -> 100;
+                    case "reduction", "resist", "brace", "scale", "slow", "penalty" -> 100;
                     case "attackPenalty" -> 99; // Keep the attack period finite even when stacked.
                     case "cd", "duration", "time", "delay", "window", "wait", "charge" -> 600;
                     case "interval" -> 60;
@@ -47,6 +47,7 @@ public final class Tuning {
                     case "interval", "time", "duration", "window", "wait", "charge", "threshold" ->
                             .05;
                     case "hits", "jumps", "capacity", "refund" -> 1;
+                    case "scale" -> 65;
                     case "arrows" -> 3;
                     case "delay" -> a == Augment.G31 ? .05 : 0;
                     case "cd" -> a == Augment.P31 ? .05 : 0;

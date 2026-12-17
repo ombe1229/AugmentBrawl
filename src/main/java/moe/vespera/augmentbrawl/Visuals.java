@@ -94,6 +94,8 @@ final class Visuals {
                                     m.setInvisible(true);
                                     m.setGlowing(true);
                                 });
+        var scale = mask.getAttribute(org.bukkit.attribute.Attribute.SCALE);
+        if (scale != null) scale.setBaseValue(f.scale());
         if (old == null)
             for (Fighter viewer : game.players()) {
                 if (!viewer.present() || !source.ally(viewer)) continue;
@@ -139,6 +141,18 @@ final class Visuals {
                                     });
                     case GOLEM -> world.spawn(l, Snowman.class, Visuals::tame);
                     case BEE -> world.spawn(l, Bee.class, Visuals::tame);
+                    case FAIRY ->
+                            world.spawn(
+                                    l,
+                                    Allay.class,
+                                    m -> {
+                                        tame(m);
+                                        var size =
+                                                m.getAttribute(
+                                                        org.bukkit.attribute.Attribute.SCALE);
+                                        if (size != null) size.setBaseValue(.56);
+                                        m.setCanPickupItems(false);
+                                    });
                     case WOLF -> world.spawn(l, Wolf.class, Visuals::tame);
                     default ->
                             world.spawn(

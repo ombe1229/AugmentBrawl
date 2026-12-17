@@ -15,6 +15,7 @@ public final class Battle {
     final List<Fighter> players;
     final Map<UUID, Fighter> byId = new LinkedHashMap<>();
     final boolean overtime;
+    final Techniques skills;
     final Combat combat;
     final Motion motion;
     final Flights flights;
@@ -52,6 +53,7 @@ public final class Battle {
         this.now = start;
         this.diameter = rules.diameter(players.size());
         this.half = diameter * .5;
+        skills = new Techniques(this);
         combat = new Combat(this);
         motion = new Motion(this);
         flights = new Flights(this);
@@ -220,8 +222,10 @@ public final class Battle {
                 combat.environment(f, f.maxHealth() * rules.get(BORDER_DAMAGE) / 100.0 * severity);
             }
             if (!f.alive()) continue;
+            skills.tick(f);
+            if (!f.alive()) continue;
             motion.tick(f);
-            combat.tick(f);
+            if (f.alive()) combat.tick(f);
         }
         while (!later.isEmpty() && later.peek().due() <= now) react(later.remove().action());
         fields.tick();
@@ -229,6 +233,14 @@ public final class Battle {
     }
 
     void warp(Fighter f, Vec p) {
+        f.l.wall = null;
+        f.l.jumpFrom = -100;
+        f.l.rising = false;
+        f.l.planted = 0;
+        f.l.approach = 0;
+        f.l.wellAnchor = null;
+        f.l.holdStill = -1;
+        f.l.stepUntil = 0;
         f.position(p);
         f.l.prev = p;
         f.l.high = p.y();
@@ -237,6 +249,7 @@ public final class Battle {
 
     void death(Fighter victim, Fighter attacker) {
         var l = victim.l;
+        if (l.fairy != null) arena.hide(l.fairyKey);
         l.hp = 0;
         victim.respawnAt = overtime ? 0 : now + rules.seconds(RESPAWN);
         var helpers = new ArrayList<Fighter>();
@@ -274,6 +287,10 @@ public final class Battle {
                 }
                 if (f.has(G16)) {
                     f.trees++;
+                    if (!f.contributedThisRound) {
+                        f.firstRings++;
+                        f.contributedThisRound = true;
+                    }
                     if (f.alive()) arena.cue(Arena.Cue.GROW, f.pos().up(.55));
                 }
                 if (f.alive() && f.trigger(S23, now))

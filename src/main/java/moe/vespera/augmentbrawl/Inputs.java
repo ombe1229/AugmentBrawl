@@ -5,12 +5,12 @@ import static moe.vespera.augmentbrawl.Ui.*;
 import com.destroystokyo.paper.event.player.PlayerJumpEvent;
 import com.destroystokyo.paper.event.server.ServerTickEndEvent;
 
-import moe.vespera.augmentbrawl.core.*;
-
 import io.papermc.paper.event.entity.EntityInsideBlockEvent;
 import io.papermc.paper.event.packet.PlayerChunkLoadEvent;
 import io.papermc.paper.event.player.PlayerArmSwingEvent;
 import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
+
+import moe.vespera.augmentbrawl.core.*;
 
 import org.bukkit.*;
 import org.bukkit.entity.*;
@@ -90,10 +90,12 @@ final class Inputs implements Listener {
         boolean permitted = e.willAttack() && !e.isCancelled();
         e.setCancelled(true);
         Fighter from = app.live(p);
-        if (!permitted || from == null) return;
+        if (from == null || from.sleeping(app.game.now())) return;
         ItemStack sword = p.getInventory().getItemInMainHand();
         if (sword.getType() != Material.IRON_SWORD && sword.getType() != Material.DIAMOND_SWORD)
             return;
+        app.game.battle().combat().swordContact(from);
+        if (!permitted) return;
         Fighter target = app.game.player(app.arena.target(e.getAttacked()));
         if (target == null || !target.alive() || from.ally(target)) return;
         Kit.pose(p, from, p.getCurrentInput());
@@ -121,11 +123,11 @@ final class Inputs implements Listener {
         if (e.getHand() != EquipmentSlot.HAND) return;
         Player p = e.getPlayer();
         Fighter f = app.live(p);
-        if (f == null || !f.has(Augment.G32)) return;
+        if (f == null || f.sleeping(app.game.now())) return;
         Material weapon = p.getInventory().getItemInMainHand().getType();
         if (weapon != Material.IRON_SWORD && weapon != Material.DIAMOND_SWORD) return;
         Kit.pose(p, f, p.getCurrentInput());
-        app.game.battle().flights().blade(f);
+        app.game.battle().flights().armSwing(f);
     }
 
     static void heldBow(Player p, Fighter f, Flights flights) {
@@ -152,6 +154,30 @@ final class Inputs implements Listener {
             return;
         }
         e.setUseInteractedBlock(Event.Result.DENY);
+        Fighter live = app.live(p);
+        if (live != null && live.sleeping(app.game.now())) {
+            e.setCancelled(true);
+            return;
+        }
+        if (e.getAction() == Action.LEFT_CLICK_BLOCK
+                && live != null
+                && e.getClickedBlock() != null
+                && (e.getMaterial() == Material.IRON_SWORD
+                        || e.getMaterial() == Material.DIAMOND_SWORD)) {
+            var b = e.getClickedBlock();
+            app.game.battle().combat().swordContact(live);
+            if (b.getType() != Material.CRACKED_STONE_BRICKS) return;
+            e.setCancelled(true);
+            Kit.pose(p, live, p.getCurrentInput());
+            if (app.game
+                    .battle()
+                    .combat()
+                    .breakCover(
+                            live,
+                            new Vec(b.getX() + .5, b.getY() - Terrain.BASE + .5, b.getZ() + .5),
+                            p.getCooledAttackStrength(.5f))) p.resetCooldown();
+            return;
+        }
         if (!e.getAction().isRightClick()) return;
         Material held = e.getMaterial();
         if (held == Material.BOW && app.live(p) != null) return;
@@ -191,7 +217,7 @@ final class Inputs implements Listener {
         Player p = e.getPlayer();
         Fighter f = app.live(p);
         if (f == null || !e.getInput().isJump() || p.getCurrentInput().isJump()) return;
-        if (!app.edgeJump(p) || Kit.grounded(p.getLocation())) return;
+        if (!app.edgeJump(p) || Kit.grounded(p.getLocation(), f.scale())) return;
         Kit.pose(p, f, e.getInput());
         app.game.battle().movement().jump(f, true);
     }

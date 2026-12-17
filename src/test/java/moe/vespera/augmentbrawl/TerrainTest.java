@@ -24,8 +24,11 @@ class TerrainTest {
                 }
     }
 
+    private boolean demolished;
+
     boolean air(int x, int y, int z) {
-        return block(x, y, z) == Material.AIR;
+        var type = block(x, y, z);
+        return type == Material.AIR || demolished && type == Material.CRACKED_STONE_BRICKS;
     }
 
     boolean canStand(int x, int y, int z) {
@@ -71,6 +74,37 @@ class TerrainTest {
                                     + remaining.size()
                                     + " "
                                     + remaining.stream().limit(8).toList());
+        }
+    }
+
+    @Test
+    void losingEveryPanelPreservesTraversabilitySafeSpawnsAndPermanentCover() {
+        demolished = true;
+        noPlayerNeedsJumpPerksToReachAnySurfaceOrExitTunnel();
+        for (int half : new int[] {16, 24, 32, 40}) {
+            int count = 0;
+            int posts = 0;
+            for (int x = -half; x < half; x++)
+                for (int z = -half; z < half; z++) {
+                    for (int y = -5; y < 5; y++) {
+                        var material = block(x, y, z);
+                        assertSame(material, block(-x - 1, y, -z - 1));
+                        if (material != Material.CRACKED_STONE_BRICKS) continue;
+                        assertTrue(y == 0 || y == 1);
+                        assertTrue(canStand(x, 0, z));
+                        assertTrue(air(x, 2, z));
+                        assertSame(Material.CRACKED_STONE_BRICKS, block(x, 1 - y, z));
+                        count++;
+                    }
+                    if (block(x, 0, z) == Material.CHISELED_DEEPSLATE && !air(x, 1, z)) posts++;
+                }
+            assertTrue(count >= 48 && count % 8 == 0, "balanced panels " + count);
+            assertTrue(posts >= 24, "keep hard cover");
+            for (var spot : spots(half)) {
+                int x = (int) Math.floor(spot.x()), z = (int) Math.floor(spot.z());
+                assertNotEquals(Material.CRACKED_STONE_BRICKS, block(x, (int) spot.y() - 1, z));
+                assertTrue(canStand(x, (int) spot.y(), z));
+            }
         }
     }
 

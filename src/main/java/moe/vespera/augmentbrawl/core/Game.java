@@ -136,6 +136,10 @@ public final class Game {
     public void leave(UUID id) {
         Fighter f = roster.get(id);
         if (f != null) {
+            if (f.l.fairy != null) {
+                arena.hide(f.l.fairyKey);
+                f.l.fairy = null;
+            }
             f.present = false;
             drafts.remove(id);
             lastAlive.remove(id);
@@ -316,6 +320,7 @@ public final class Game {
         if (!f.loadout.add(a)) return false;
         if (f.alive()) {
             f.l.hp += f.maxHealth() - prev;
+            if (a == Augment.S01) f.feedback().highlight(now, f.maxHealth() - prev);
             f.l.jumps = f.maxJumps();
             if (a == Augment.S26) {
                 f.l.snow = f.snowCap();

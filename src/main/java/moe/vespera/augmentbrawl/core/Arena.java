@@ -16,6 +16,7 @@ public interface Arena {
         ROCKET,
         RAIN_ARROW,
         RAIN_ROCKET,
+        FAIRY,
         BLADE
     }
 
@@ -70,15 +71,24 @@ public interface Arena {
     }
 
     default boolean clear(Vec feet) {
-        for (double x : new double[] {-.29, .29})
-            for (double z : new double[] {-.29, .29})
-                for (double h : new double[] {.01, .9, 1.79})
+        return clear(feet, 1);
+    }
+
+    default boolean clear(Vec feet, double scale) {
+        double side = .3 * scale - .01;
+        for (double x : new double[] {-side, side})
+            for (double z : new double[] {-side, side})
+                for (double h : new double[] {.01, .9 * scale, 1.8 * scale - .01})
                     if (solid(feet.add(x, h, z))) return false;
         return true;
     }
 
     default boolean standable(Vec pos) {
-        return clear(pos) && solid(pos.up(-.08));
+        return standable(pos, 1);
+    }
+
+    default boolean standable(Vec pos, double scale) {
+        return clear(pos, scale) && solid(pos.up(-.08));
     }
 
     default boolean wall(Vec feet, double distance) {
@@ -173,6 +183,17 @@ public interface Arena {
     default boolean iceWall(Vec pos, Vec facing, int duration, double half) {
         return false;
     }
+
+    /** Called only for direct contact with a designated breakable cell. */
+    default boolean breach(Vec at) {
+        return false;
+    }
+
+    /** A compact cue for an individual mechanic, separate from combat damage. */
+    default void signal(Fighter owner, Augment skill, Vec at) {}
+
+    /** One visible stroke per active sword mark, before the bleed consumes them. */
+    default void slashes(Vec at, int marks) {}
 
     default void clearRound() {}
 

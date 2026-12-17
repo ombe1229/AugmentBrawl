@@ -20,6 +20,10 @@ public final class Flights {
     private final List<Flight> live = new ArrayList<>(), next = new ArrayList<>();
     private boolean ticking;
 
+    private record Breach(Volley volley, int life, Vec point) {}
+
+    private final List<Breach> breaches = new ArrayList<>();
+
     private static final class Flight {
         final long id;
         final int life;
@@ -30,8 +34,9 @@ public final class Flights {
         Vec p, velocity, lastTrail;
         final double initialPart;
         double travelled, part;
-        int age;
-        boolean returning, longShot, ice, impacted;
+        int age, pause;
+        boolean reflected;
+        boolean returning, longShot, ice, impacted, hitOnWayOut;
 
         Flight(long key, Kind kind, Volley v, Path path, Vec pos, Vec velocity, double part) {
             this.id = key;
@@ -62,22 +67,30 @@ public final class Flights {
 
     public boolean bow(Fighter f, double force) {
         // A P31 shot is emitted by the draw tick only. Releasing must never add a full-power arrow.
-        if (!f.alive() || force <= 0 || f.has(P31)) return false;
+        if (!f.alive() || f.sleeping(g.now) || force <= 0 || f.has(P31)) return false;
         double power = Math.clamp(force, 0, 1);
         fire(f, g.path(), power, power, power >= .99);
         return true;
     }
 
     public boolean holdBow(Fighter f, int drawnTicks) {
-        if (!f.alive() || !f.has(P31) || drawnTicks < t.cd(P31) || !f.trigger(P31, g.now))
-            return false;
+        if (!f.alive()
+                || f.sleeping(g.now)
+                || !f.has(P31)
+                || drawnTicks < t.cd(P31)
+                || !f.trigger(P31, g.now)) return false;
         fire(f, g.path().child(f, P31), t.pct(P31, "ratio"), 1, drawnTicks >= 20);
         g.arena.launch(f, P31, f.eye(), f.eye().add(f.aim().times(1.25)));
         return true;
     }
 
+    public boolean armSwing(Fighter f) {
+        if (!f.alive() || f.sleeping(g.now) || f.l.smashUntil > g.now) return false;
+        return g.skills.swing(f) || blade(f);
+    }
+
     public boolean blade(Fighter f) {
-        if (!f.alive() || !f.trigger(G32, g.now)) return false;
+        if (!f.alive() || f.sleeping(g.now) || !f.trigger(G32, g.now)) return false;
         f.l.safe = 0;
         Volley v = new Volley(f, g.path().child(f, G32), f.sword() * t.pct(G32, "ratio"));
         Vec start = f.eye().up(-.25);
@@ -89,6 +102,7 @@ public final class Flights {
     private void fire(Fighter f, Path path, double ratio, double force, boolean charged) {
         f.l.safe = 0;
         Volley v = new Volley(f, path, f.arrow() * ratio);
+        v.sleep = charged && f.ready(G34, g.now);
         if (f.has(P25)) g.arena.launch(f, P25, f.eye(), f.eye().add(f.aim().times(1.25)));
         double speed = force * 2.8 * (1 + f.add(G27, "speed") / 100);
         for (int side : new int[] {0, -1, 1}) {
@@ -110,7 +124,7 @@ public final class Flights {
     }
 
     public boolean snow(Fighter f) {
-        if (!f.alive() || f.l.snow <= 0) return false;
+        if (!f.alive() || f.sleeping(g.now) || f.l.snow <= 0) return false;
         f.l.safe = 0;
         f.l.snow--;
         if (f.l.snowAt == 0) f.l.snowAt = g.now + f.snowInterval();
@@ -154,7 +168,20 @@ public final class Flights {
                         flight.volley.owner.l.throwing = false;
                 }
             }
+            // All simultaneous impacts see the same walls, including the side arrows of a fan.
+            for (var pending : breaches) {
+                Volley release = pending.volley;
+                Fighter owner = release.owner;
+                if (!release.breached
+                        && owner.l.breachNext <= g.now
+                        && g.live(owner, pending.life)
+                        && g.arena.breach(pending.point)) {
+                    release.breached = true;
+                    owner.l.breachNext = g.now + t.ticks(P32, "interval");
+                }
+            }
         } finally {
+            breaches.clear();
             ticking = false;
             live.addAll(next);
             next.clear();
@@ -171,6 +198,11 @@ public final class Flights {
     private boolean advance(Flight q) {
         if (++q.age > 120 || q.p.y() < -10 || !q.p.inside(60)) return false;
         Fighter f = q.volley.owner;
+        if (q.pause > 0) {
+            q.pause--;
+            g.arena.model(q.id, model(q), q.p, q.velocity.unit().rotate((g.now % 8) * .8));
+            return true;
+        }
         if (q.returning) {
             Vec back = f.eye().minus(q.p);
             if (back.length() < .1) return caught(q);
@@ -193,9 +225,21 @@ public final class Flights {
                 Fighter enemy = impact.fighter;
                 Vec at = impact.pos;
                 if (q.kind == Kind.ARROW) {
-                    boolean accepted = g.combat.arrow(q.volley, enemy, q.part, q.returning, start);
-                    if (accepted) impact(q, at);
-                    else if (q.volley.rockets && !q.impacted) {
+                    if (q.reflected) {
+                        trace(q, start, at);
+                        g.combat.straight(
+                                f, enemy, G26, q.volley.base, q.path, start, q.volley.origin);
+                        return false;
+                    }
+                    if (reflect(q, enemy, at)) return false;
+                    Combat.Rocket pair =
+                            q.volley.rockets && !q.impacted ? new Combat.Rocket(enemy) : null;
+                    boolean accepted =
+                            g.combat.arrow(q.volley, enemy, q.part, q.returning, start, pair);
+                    if (accepted) {
+                        if (!q.returning) q.hitOnWayOut = true;
+                        impact(q, at, pair);
+                    } else if (q.volley.rockets && !q.impacted) {
                         // A blocked hit still ends the visible rocket. It must not bypass
                         // direct-hit immunity via splash or detonate again on its way back.
                         q.impacted = true;
@@ -216,7 +260,8 @@ public final class Flights {
                     if (q.ice) trail(q, start, at);
                     if (q.kind == Kind.BALL) divide(q, at, enemy);
                     else if (q.kind == Kind.BLADE)
-                        g.combat.effect(f, enemy, G32, q.volley.base, q.path, true, start);
+                        g.combat.straight(
+                                f, enemy, G32, q.volley.base, q.path, start, q.volley.origin);
                     else snowHit(q, enemy, true, at);
                     return false;
                 }
@@ -237,13 +282,23 @@ public final class Flights {
             Vec at = end.minus(q.velocity.unit().times(.05));
             switch (q.kind) {
                 case ARROW -> {
-                    if (block.isPresent())
+                    if (block.isPresent() && !q.reflected) {
+                        boolean canBreak =
+                                q.volley.rockets
+                                        && !q.impacted
+                                        && !q.returning
+                                        && !q.volley.breached
+                                        && f.l.breachNext <= g.now
+                                        && end.inside(g.half());
                         impact(
                                 q,
                                 end.minus(
                                         q.velocity
                                                 .unit()
-                                                .times(Math.min(.16, start.distance(end)))));
+                                                .times(Math.min(.16, start.distance(end)))),
+                                null);
+                        if (canBreak) breaches.add(new Breach(q.volley, q.life, end));
+                    }
                     return turn(q, at);
                 }
                 case BALL -> divide(q, at, null);
@@ -261,7 +316,7 @@ public final class Flights {
     }
 
     /** One physical rocket fires once even if it pierces a target or returns through it. */
-    private void impact(Flight shot, Vec point) {
+    private void impact(Flight shot, Vec point, Combat.Rocket pair) {
         if (shot.impacted) return;
         shot.impacted = true;
         Volley volley = shot.volley;
@@ -282,20 +337,14 @@ public final class Flights {
             if (body.distanceSq(point) > radius * radius
                     || g.arena.obstruction(point, body).isPresent()) continue;
             double weight = volley.splashAllowance(target.id(), part);
-            g.combat.effect(
-                    f,
-                    target,
-                    P32,
-                    volley.base * weight * t.pct(P32, "splash"),
-                    explosion,
-                    true,
-                    point);
+            g.combat.splash(
+                    f, target, volley.base * weight * t.pct(P32, "splash"), explosion, point, pair);
         }
     }
 
     private Arena.Model model(Flight q) {
         return switch (q.kind) {
-            case ARROW -> q.volley.rockets ? Arena.Model.ROCKET : Arena.Model.ARROW;
+            case ARROW -> !q.reflected && q.volley.rockets ? Arena.Model.ROCKET : Arena.Model.ARROW;
             case BLADE -> Arena.Model.BLADE;
             case BALL -> Arena.Model.SNOW;
             case CHIP -> Arena.Model.SHARD;
@@ -303,7 +352,46 @@ public final class Flights {
         };
     }
 
+    private boolean reflect(Flight q, Fighter e, Vec contact) {
+        if (q.returning
+                || q.volley.rockets
+                || e.sleeping(g.now)
+                || !e.swordInHand
+                || e.l.parryUntil < g.now
+                || e.aim().dot(q.velocity.unit()) > -.1
+                || !e.trigger(G26, g.now)) return false;
+        e.l.parryUntil = 0;
+        e.l.safe = 0;
+        e.l.shellUntil = g.now + t.ticks(G26, "time");
+        Volley bounce = new Volley(e, g.path().child(e, G26), q.volley.base * q.part);
+        Flight reflected =
+                new Flight(
+                        g.nextId(),
+                        Kind.ARROW,
+                        bounce,
+                        bounce.path,
+                        contact,
+                        e.aim().times(Math.max(1, q.velocity.length())),
+                        1);
+        reflected.reflected = true;
+        add(reflected);
+        e.feedback().notice(g.now, "화살 반사", 18);
+        g.arena.shotCue(e, Arena.Cue.GUARD, contact);
+        return true;
+    }
+
+    double screen(Fighter defender, Vec origin, double damage) {
+        if (defender.l.rushUntil <= g.now
+                || origin.horizontal().distance(defender.pos().horizontal()) <= t.v(P33, "radius"))
+            return damage;
+        double stopped = damage * t.pct(P33, "reduction");
+        defender.feedback().add(g.now, "전선 방어", stopped);
+        return damage - stopped;
+    }
+
     private void trace(Flight q, Vec start, Vec end) {
+        if (q.volley.sleep && !q.volley.slept && !q.reflected && !q.returning && g.now % 2 == 0)
+            g.arena.signal(q.volley.owner, G34, end);
         if (q.longShot && (!q.volley.rockets || q.returning))
             g.arena.arrowTrail(q.volley.owner, start, end, q.returning);
         else g.arena.trail(q.volley.shooter(), model(q), start, end);
@@ -315,6 +403,7 @@ public final class Flights {
         q.part = q.initialPart;
         q.p = at;
         q.travelled = 0;
+        if (q.hitOnWayOut) q.pause = t.ticks(P11, "delay");
         q.touched.clear();
         if (!q.volley.turnPlayed) {
             q.volley.turnPlayed = true;
@@ -338,7 +427,7 @@ public final class Flights {
         }
         for (int i = 0; i <= 5; i++) {
             Vec p = new Vec(at.x(), Math.floor(at.y() + .25) - i, at.z());
-            if (g.arena.standable(p) && f.pos().distance(p) <= t.v(G29, "range") + .05) {
+            if (g.arena.standable(p, f.scale()) && f.pos().distance(p) <= t.v(G29, "range") + .05) {
                 g.warp(f, p);
                 f.trigger(G29, g.now);
                 g.arena.cue(Arena.Cue.TELEPORT, p);
@@ -404,23 +493,40 @@ public final class Flights {
 
     private record Impact(Fighter fighter, Vec pos, double distance) {}
 
+    record Line(Fighter target, Vec stop) {}
+
+    Line line(Fighter owner, Vec start, Vec end, double extra) {
+        Vec stop = g.arena.obstruction(start, end).orElse(end);
+        var targets = collisions(null, owner, start, stop, extra);
+        if (targets.isEmpty()) return new Line(null, stop);
+        Impact hit = targets.getFirst();
+        return new Line(hit.fighter(), hit.pos());
+    }
+
     private List<Impact> collisions(Flight q, Vec a, Vec b) {
+        return collisions(q, q.volley.owner, a, b, 0);
+    }
+
+    private List<Impact> collisions(Flight q, Fighter owner, Vec a, Vec b, double extra) {
         List<Impact> hits = new ArrayList<>();
         Vec delta = b.minus(a);
         for (Fighter e : g.players) {
-            if (!g.combat.valid(q.volley.owner, e) || q.touched.contains(e.id())) continue;
-            if (q.kind == Kind.CHIP && q.volley.fragments.getOrDefault(e.id(), 0) >= 2) continue;
+            if (!g.combat.valid(owner, e) || q != null && q.touched.contains(e.id())) continue;
+            if (q != null && q.kind == Kind.CHIP && q.volley.fragments.getOrDefault(e.id(), 0) >= 2)
+                continue;
             Vec p = e.pos();
             // Inflate the player hull by projectile radius. Intersect a line segment with three
             // slabs.
             double t0 = 0, t1 = 1;
             double[] d = {delta.x(), delta.y(), delta.z()};
             double[] p0 = {a.x() - p.x(), a.y() - p.y(), a.z() - p.z()};
-            double[] min = {-.4, -.1, -.4}, max = {.4, e.sneaking ? 1.6 : 1.9, .4};
+            double width = e.bodyRadius() + .1 + extra;
+            double height = e.bodyHeight() + .1;
+            double[] min = {-width, -.1, -width}, max = {width, height, width};
             for (int i = 0; i < 3; i++) {
                 // A turn on a hitbox face can round just outside it when converted back to local
                 // coordinates.
-                if (q.returning) {
+                if (q != null && q.returning) {
                     if (Math.abs(p0[i] - min[i]) < 1e-9) p0[i] = min[i];
                     else if (Math.abs(p0[i] - max[i]) < 1e-9) p0[i] = max[i];
                 }

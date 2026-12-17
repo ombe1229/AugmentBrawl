@@ -30,6 +30,7 @@ class CooldownTest extends Fixture {
             match.t.set(id, "cd", 42.35);
             int now = 100;
             if (id == G28) match.a.honeyReady.put(match.b.id(), now + match.t.cd(id));
+            else if (id == S15) match.b.l.upperImmune = now + match.t.cd(id);
             else if (id == P10) match.a.rootReady.put(match.b.id(), now + match.t.cd(id));
             else assertTrue(match.a.trigger(id, now), id.name());
             var first = Cooldown.read(match.a, match.users, now + 1);
@@ -42,14 +43,15 @@ class CooldownTest extends Fixture {
             assertEquals(READY, Cooldown.read(match.a, match.users, now + 847).getLast().state());
             assertEquals(first, Cooldown.read(match.a, match.users, now + 1));
         }
-        assertEquals(42, count);
+        assertEquals(48, count);
     }
 
     @Test
     void bellShowsShieldAndExplosionInAcquisitionOrderUntilTheirIndividualEndTicks() {
         give(a, S01, G10, P17, S30, S06);
         hit(b, a, 2);
-        assertEquals(List.of(G10, P17, P17, S30), read().stream().map(Cooldown::augment).toList());
+        assertEquals(
+                List.of(G10, P17, P17, S30, S06), read().stream().map(Cooldown::augment).toList());
         assertEquals(Cooldown.Part.SHIELD, read().get(1).part());
         assertEquals(Cooldown.Part.BURST, read().get(2).part());
         assertEquals(200, read().get(1).ticks());
@@ -119,7 +121,8 @@ class CooldownTest extends Fixture {
     @Test
     void perTargetTimersUseTheFirstExpiryAndDoNotDisableOtherPeople() {
         give(a, G28, P10, P24);
-        wallX = .9;
+        wallX = 2.3;
+        pose(b, 2, 0, 0);
         assertTrue(swing(a, b));
         assertEquals(120, timer(P10).ticks());
         assertFalse(timer(P10).otherReady());
