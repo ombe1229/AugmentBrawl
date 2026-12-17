@@ -1,5 +1,5 @@
 name: AugmentBrawl
-main: dev.augments.brawl.AugmentBrawl
+main: moe.vespera.augmentbrawl.AugmentBrawl
 version: '1.8.2'
 api-version: '1.21.11'
 description: 직업 없이 증강을 자유롭게 섞어 싸우는 라운드 난투전

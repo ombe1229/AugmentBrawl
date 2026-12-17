@@ -24,7 +24,7 @@
                     └─ Hud / HealthBars / CooldownHud
 ```
 
-기본 패키지는 [dev.augments.brawl](../src/main/java/dev/augments/brawl/)이고 [core](../src/main/java/dev/augments/brawl/core/)는 경기 규칙을 담는다. 예를 들어 기관총은 활을 당긴 틱을 `Flights.holdBow`에 전달한다. `Volley`가 한 번의 발사에서 생긴 여러 탄의 대상별 기록을 공유한다. `Combat`이 방어와 실제 체력 감소를 결정한 뒤 `PaperArena`가 발사자 정보를 포함한 연출 요청을 보낸다. `EffectAudience`는 받을 사람마다 필터와 전송량을 적용한다.
+기본 패키지는 [moe.vespera.augmentbrawl](../src/main/java/moe/vespera/augmentbrawl/)이고 [core](../src/main/java/moe/vespera/augmentbrawl/core/)는 경기 규칙을 담는다. 예를 들어 기관총은 활을 당긴 틱을 `Flights.holdBow`에 전달한다. `Volley`가 한 번의 발사에서 생긴 여러 탄의 대상별 기록을 공유한다. `Combat`이 방어와 실제 체력 감소를 결정한 뒤 `PaperArena`가 발사자 정보를 포함한 연출 요청을 보낸다. `EffectAudience`는 받을 사람마다 필터와 전송량을 적용한다.
 
 ## 유지해야 할 규칙
 
@@ -46,8 +46,8 @@
 
 ## 새 증강을 추가하는 순서
 
-1. [Augment.java](../src/main/java/dev/augments/brawl/core/Augment.java)에 고유 ID, 분류, 기본 수치, 설명을 추가한다. 기존 ID는 다른 카드에 재사용하지 않는다.
-2. [Tuning.java](../src/main/java/dev/augments/brawl/core/Tuning.java)에서 수치 범위와 단위를 확인한다. [Settings.java](../src/main/java/dev/augments/brawl/Settings.java)에서 기존 서버의 누락 필드를 채워야 하는지 검토한다. 기존 관리자가 수정한 값은 보존한다.
+1. [Augment.java](../src/main/java/moe/vespera/augmentbrawl/core/Augment.java)에 고유 ID, 분류, 기본 수치, 설명을 추가한다. 기존 ID는 다른 카드에 재사용하지 않는다.
+2. [Tuning.java](../src/main/java/moe/vespera/augmentbrawl/core/Tuning.java)에서 수치 범위와 단위를 확인한다. [Settings.java](../src/main/java/moe/vespera/augmentbrawl/Settings.java)에서 기존 서버의 누락 필드를 채워야 하는지 검토한다. 기존 관리자가 수정한 값은 보존한다.
 3. 조건을 검사할 위치를 정한다. 이동은 `Motion`, 타격은 `Combat`과 `OnHit`, 투사체는 `Flights`, 장판은 `Fields`에서 시작한다. 새 연쇄 효과는 원인 경로와 소유자를 전달한다.
 4. 쿨타임 기한, 대상별 예외, 죽음·라운드 전환 시 초기화 범위를 확인한다. `Cooldown`, `CooldownHud`, 도감과 아이콘을 함께 확인한다. [아이콘 생성 코드](../src/icons/java/)가 팩과 미리보기를 만든다.
 5. 테스트, 버전, 패치 내역을 갱신한다. `./gradlew writeReference`로 표를 만들고 아이콘이 바뀌면 `build/icons/icons.png`를 `docs/images/augments.png`에 반영한다.
@@ -64,8 +64,8 @@ python3 -m deploy.check_build
 
 | 검증 | 확인하는 범위 |
 | --- | --- |
-| [core 테스트](../src/test/java/dev/augments/brawl/core/) | 추첨, 조합, 성장, 전투, 연장전, 쿨타임, 거리·속도 계산 |
-| [Paper와 연출 테스트](../src/test/java/dev/augments/brawl/) | MockBukkit 이벤트, 지형, 체력, 키 입력, 시야, 팩과 저장 복원 |
+| [core 테스트](../src/test/java/moe/vespera/augmentbrawl/core/) | 추첨, 조합, 성장, 전투, 연장전, 쿨타임, 거리·속도 계산 |
+| [Paper와 연출 테스트](../src/test/java/moe/vespera/augmentbrawl/) | MockBukkit 이벤트, 지형, 체력, 키 입력, 시야, 팩과 저장 복원 |
 | `verifyReference` | 현재 카드·경기 설정과 공개 기본 수치표가 일치하는지 자동 검사 |
 | [배포 테스트](../deploy/tests/) | 잘못된 태그·손상된 파일 거부, 기동 실패 시 이전 JAR과 설정 복원, 같은 배포 재실행 |
 | [수동 플레이](play.md#바로-시험할-조합) | 서버가 보낸 데이터가 실제 클라이언트에서 어떻게 보이고 들리는지 확인 |

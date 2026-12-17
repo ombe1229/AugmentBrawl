@@ -1,6 +1,6 @@
-import dev.augments.brawl.core.Augment;
-import dev.augments.brawl.core.Option;
-import dev.augments.brawl.core.Tuning;
+import moe.vespera.augmentbrawl.core.Augment;
+import moe.vespera.augmentbrawl.core.Option;
+import moe.vespera.augmentbrawl.core.Tuning;
 
 import java.io.IOException;
 import java.math.BigDecimal;

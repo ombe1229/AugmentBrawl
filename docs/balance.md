@@ -60,12 +60,12 @@ G05:
 
 ## 허용 범위와 업데이트 주의점
 
-[Option](../src/main/java/dev/augments/brawl/core/Option.java)은 경기 설정과 메뉴의 범위를, [Tuning](../src/main/java/dev/augments/brawl/core/Tuning.java)은 카드별 키와 숫자를 검사한다. 시간은 대부분 `round(초 × 20)`으로 환산한다. 발동 주기와 횟수는 아래 규칙을 먼저 확인한다.
+[Option](../src/main/java/moe/vespera/augmentbrawl/core/Option.java)은 경기 설정과 메뉴의 범위를, [Tuning](../src/main/java/moe/vespera/augmentbrawl/core/Tuning.java)은 카드별 키와 숫자를 검사한다. 시간은 대부분 `round(초 × 20)`으로 환산한다. 발동 주기와 횟수는 아래 규칙을 먼저 확인한다.
 
 - `attackPenalty`는 0–99, `reduction`·`resist`·`slow`·`penalty`는 0–100이다. `jumps`는 정수 1–12, `arrows`는 정수 3–45다.
 - `interval`은 0.05–60초다. `cd`는 대체로 0–600초이고 기관총은 최소 0.05초다. 화살비의 `delay`도 최소 0.05초다.
 - `enabled: false`는 해당 카드를 후보에서 제외한다. 확률이 양수인 등급에는 적어도 한 장의 활성 카드가 남아야 한다.
-- 기존 파일의 값이 코드 초기값보다 우선한다. P11의 `range`가 과거 값 12로 남아 있으면 직접 20으로 바꿔야 한다. G10의 구형 전용 키는 제거하고 `wait`가 없을 때 3을 채운다. 원거리 네 장과 사거리 공속 감소 필드는 [Settings](../src/main/java/dev/augments/brawl/Settings.java)가 누락된 경우에만 보완한다.
+- 기존 파일의 값이 코드 초기값보다 우선한다. P11의 `range`가 과거 값 12로 남아 있으면 직접 20으로 바꿔야 한다. G10의 구형 전용 키는 제거하고 `wait`가 없을 때 3을 채운다. 원거리 네 장과 사거리 공속 감소 필드는 [Settings](../src/main/java/moe/vespera/augmentbrawl/Settings.java)가 누락된 경우에만 보완한다.
 
 ## 조정 결과를 읽는 법
 

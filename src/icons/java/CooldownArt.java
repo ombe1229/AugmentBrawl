@@ -1,6 +1,6 @@
-import static dev.augments.brawl.CooldownFont.*;
+import static moe.vespera.augmentbrawl.CooldownFont.*;
 
-import dev.augments.brawl.core.Augment;
+import moe.vespera.augmentbrawl.core.Augment;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;

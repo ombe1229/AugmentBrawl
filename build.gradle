@@ -2,7 +2,7 @@ plugins {
     id 'java'
 }
 
-group = 'dev.augments'
+group = 'moe.vespera'
 version = '1.8.2'
 
 repositories {
@@ -65,7 +65,7 @@ sourceSets {
     icons {
         java.srcDirs 'src/icons/java', 'src/shared/java', 'src/main/java'
         java.include 'PackArt.java', 'CooldownArt.java',
-                'dev/augments/brawl/CooldownFont.java', 'dev/augments/brawl/core/Augment.java'
+                'moe/vespera/augmentbrawl/CooldownFont.java', 'moe/vespera/augmentbrawl/core/Augment.java'
     }
 }
 

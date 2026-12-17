@@ -17,6 +17,8 @@
 
 ## 다음 버전 내기
 
+공개한 1.8.2 이후 Java 기본 패키지를 `moe.vespera.augmentbrawl`로 옮겼다. Gradle 그룹은 `moe.vespera`, 새 진입점은 `moe.vespera.augmentbrawl.AugmentBrawl`이다. 운영 수신기는 기존 1.8.2 재실행에 한해 이전 진입점도 인식한다. 새 빌드는 새 진입점과 해당 클래스 파일이 모두 필요하다. 플러그인 이름과 데이터 폴더는 `AugmentBrawl`로 유지한다.
+
 1. `build.gradle`과 `src/main/resources/plugin.yml`의 버전을 함께 변경한다. 같은 버전의 JAR을 덮어쓰지 않는다. 수치 변경과 서버별 기존 YAML 처리 방법을 [패치 내역](patches.md)에 기록한다.
 2. 아래 명령으로 표와 빌드를 확인한다. 공개할 파일에 키, 서버 주소, 로그, 실제 설정이나 플레이어 정보가 들어가지 않았는지 검토한다.
 3. 변경분을 서명 커밋으로 올린다. 아래 태그는 다음 패치의 예시다. 실제 버전에 맞춰 변경한다.

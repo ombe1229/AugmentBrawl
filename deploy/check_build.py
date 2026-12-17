@@ -28,7 +28,7 @@ def check_build(root, event):
     require(match, "Unexpected plugin filename.")
     version = match[1]
     jar = jars[0].read_bytes()
-    pack = unpack(jar, version)
+    pack = unpack(jar, version, allow_legacy=False)
     require(pack == (dists / f"AugmentBrawl-Icons-{version}.zip").read_bytes(), "Pack mismatch.")
     with ZipFile(dists / f"AugmentBrawl-Source-{version}.zip") as source:
         for name in (

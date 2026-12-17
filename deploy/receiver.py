@@ -21,6 +21,8 @@ from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parent.parent
 GAME, ICONS = "augment-brawl", "augment-brawl-icons"
+MAIN_CLASS = "moe.vespera.augmentbrawl.AugmentBrawl"
+LEGACY_MAIN_182 = "dev.augments.brawl.AugmentBrawl"
 JAR_LIMIT = 16 * 1024 * 1024
 PACK_LIMIT = 8 * 1024 * 1024
 VERSION = r"(?:0|[1-9]\d{0,5})(?:\.(?:0|[1-9]\d{0,5})){2}"
@@ -45,7 +47,7 @@ def pack_hash(blob):
     return hashlib.sha1(blob).hexdigest()
 
 
-def unpack(blob, version):
+def unpack(blob, version, *, allow_legacy=True):
     with ZipFile(io.BytesIO(blob)) as jar:
         require(len(jar.infolist()) < 5000, "Too many plugin entries.")
         for name, limit in (("plugin.yml", 16384), ("brawl-icons.zip", PACK_LIMIT)):
@@ -55,11 +57,17 @@ def unpack(blob, version):
             )
         info = jar.read("plugin.yml").decode()
         lines = info.splitlines()
+        # A replay of the signed 1.8.2 release still carries the original entry point.
+        allowed = {MAIN_CLASS}
+        if allow_legacy and version == "1.8.2":
+            allowed.add(LEGACY_MAIN_182)
+        entries = [line[5:].strip() for line in lines if line.startswith("main:")]
         require(
             "name: AugmentBrawl" in lines
             and f"version: '{version}'" in lines
-            and "main: dev.augments.brawl.AugmentBrawl" in lines
-            and "dev/augments/brawl/AugmentBrawl.class" in jar.namelist(),
+            and len(entries) == 1
+            and entries[0] in allowed
+            and jar.namelist().count(entries[0].replace(".", "/") + ".class") == 1,
             "Wrong plugin or version.",
         )
         pack = jar.read("brawl-icons.zip")

@@ -14,6 +14,6 @@
 
 ### 처음 코드를 읽을 때
 
-[게임 진행](../src/main/java/dev/augments/brawl/core/Game.java)에서 한 라운드를 따라간 뒤 [후보 추첨](../src/main/java/dev/augments/brawl/core/Draft.java)과 [피해 처리](../src/main/java/dev/augments/brawl/core/Combat.java)를 읽으면 전체 흐름을 파악할 수 있다. 예를 들어 기관총의 연사 간격은 [증강 정의](../src/main/java/dev/augments/brawl/core/Augment.java), 발사 시점은 [투사체 처리](../src/main/java/dev/augments/brawl/core/Flights.java), 중복 발사 검증은 [원거리 테스트](../src/test/java/dev/augments/brawl/core/RangedTest.java)에 있다.
+[게임 진행](../src/main/java/moe/vespera/augmentbrawl/core/Game.java)에서 한 라운드를 따라간 뒤 [후보 추첨](../src/main/java/moe/vespera/augmentbrawl/core/Draft.java)과 [피해 처리](../src/main/java/moe/vespera/augmentbrawl/core/Combat.java)를 읽으면 전체 흐름을 파악할 수 있다. 예를 들어 기관총의 연사 간격은 [증강 정의](../src/main/java/moe/vespera/augmentbrawl/core/Augment.java), 발사 시점은 [투사체 처리](../src/main/java/moe/vespera/augmentbrawl/core/Flights.java), 중복 발사 검증은 [원거리 테스트](../src/test/java/moe/vespera/augmentbrawl/core/RangedTest.java)에 있다.
 
 문서의 수치는 배포본의 초기값이다. 이미 운영 중인 서버에서 실제로 쓰는 값은 해당 서버의 YAML과 대기실 설정에서 확인한다.

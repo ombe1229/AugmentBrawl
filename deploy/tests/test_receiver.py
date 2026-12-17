@@ -17,13 +17,13 @@ def zipped(files):
     return buf.getvalue()
 
 
-def plugin(version, pack):
-    info = f"name: AugmentBrawl\nversion: '{version}'\nmain: dev.augments.brawl.AugmentBrawl\n"
+def plugin(version, pack, main="moe.vespera.augmentbrawl.AugmentBrawl", class_name=None):
+    info = f"name: AugmentBrawl\nversion: '{version}'\nmain: {main}\n"
     return zipped(
         {
             "plugin.yml": info,
             "brawl-icons.zip": pack,
-            "dev/augments/brawl/AugmentBrawl.class": b"test",
+            (class_name or main).replace(".", "/") + ".class": b"test",
         }
     )
 
@@ -43,6 +43,28 @@ class Receiver(unittest.TestCase):
         self.assertEqual("1.8.2", release["version"])
         self.assertEqual(jar, self.jar)
         self.assertEqual(pack, self.pack)
+
+    def test_legacy_entry_point_only_for_existing_release_replays(self):
+        old = "dev.augments.brawl.AugmentBrawl"
+        jar = plugin("1.8.2", self.pack, old)
+        self.assertEqual(r.receive(frame(jar))[2], self.pack)
+        with self.assertRaises(r.Refused):
+            r.unpack(jar, "1.8.2", allow_legacy=False)
+        with self.assertRaises(r.Refused):
+            r.receive(frame(plugin("1.8.3", self.pack, old), "1.8.3"))
+        self.assertEqual(r.receive(frame(plugin("1.8.3", self.pack), "1.8.3"))[2], self.pack)
+
+    def test_entry_point_and_class_must_match(self):
+        old = "dev.augments.brawl.AugmentBrawl"
+        new = "moe.vespera.augmentbrawl.AugmentBrawl"
+        for main, actual in [
+            (old, new),
+            (new, old),
+            ("other.Main", "other.Main"),
+            (new + "\nmain: " + old, new),
+        ]:
+            with self.subTest(main=main, actual=actual), self.assertRaises(r.Refused):
+                r.receive(frame(plugin("1.8.2", self.pack, main, actual)))
 
     def test_cannot_install_unversioned_or_mismatched_jar(self):
         for tag in ["1.8.3", "v1.8.2", "../1.8.2", "1.8.2-beta", "1.8.2;id", "01.8.2"]:
