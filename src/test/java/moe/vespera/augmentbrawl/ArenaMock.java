@@ -7,6 +7,7 @@ import org.bukkit.entity.LightningStrike;
 import org.bukkit.entity.TextDisplay;
 import org.bukkit.event.weather.LightningStrikeEvent;
 import org.mockbukkit.mockbukkit.ServerMock;
+import org.mockbukkit.mockbukkit.block.BlockMock;
 import org.mockbukkit.mockbukkit.entity.ItemDisplayMock;
 import org.mockbukkit.mockbukkit.entity.LightningStrikeMock;
 import org.mockbukkit.mockbukkit.entity.TextDisplayMock;
@@ -18,6 +19,13 @@ import java.util.function.Consumer;
 /** MockBukkit does not yet implement billboard or visibility defaults on display entities. */
 final class ArenaMock extends WorldMock {
     private final ServerMock host;
+    int blockReads;
+
+    @Override
+    public BlockMock getBlockAt(int x, int y, int z) {
+        blockReads++;
+        return super.getBlockAt(x, y, z);
+    }
 
     ArenaMock(ServerMock host) {
         this.host = host;

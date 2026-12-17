@@ -666,6 +666,34 @@ class PaperTest {
     }
 
     @Test
+    void obstructionReadsEachBlockOnceAndTracksIceWallExpiry() {
+        var arena = practice(player("Bravo")).arena;
+        var world = (ArenaMock) arena.world();
+        Vec start = new Vec(.5, 1.5, -4.5), end = new Vec(.5, 1.5, 4.5);
+        assertTrue(arena.obstruction(start, end).isEmpty());
+        assertTrue(arena.iceWall(new Vec(.5, 0, 2.5), new Vec(0, 0, 1), 20, 16));
+
+        // Use the original Arena sampler against the same live wall.
+        Arena reference =
+                new Arena() {
+                    @Override
+                    public boolean solid(Vec pos) {
+                        return arena.solid(pos);
+                    }
+                };
+        world.blockReads = 0;
+        var expected = reference.obstruction(start, end);
+        assertTrue(expected.isPresent());
+        assertEquals(44, world.blockReads);
+        world.blockReads = 0;
+        assertEquals(expected, arena.obstruction(start, end));
+        assertEquals(8, world.blockReads); // z = -5 through 2, inclusive
+
+        server.getScheduler().performTicks(20);
+        assertTrue(arena.obstruction(start, end).isEmpty());
+    }
+
+    @Test
     void iceWallAndSnowTrailHaveIndependentLifetimes() {
         var plugin = practice(player("Bravo"));
         var w = a.getWorld();
