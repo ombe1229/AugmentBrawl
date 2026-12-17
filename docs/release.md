@@ -17,7 +17,7 @@
 
 ## 다음 버전 내기
 
-공개한 1.8.2 이후 Java 기본 패키지를 `moe.vespera.augmentbrawl`로 옮겼다. Gradle 그룹은 `moe.vespera`, 새 진입점은 `moe.vespera.augmentbrawl.AugmentBrawl`이다. 운영 수신기는 기존 1.8.2 재실행에 한해 이전 진입점도 인식한다. 새 빌드는 새 진입점과 해당 클래스 파일이 모두 필요하다. 플러그인 이름과 데이터 폴더는 `AugmentBrawl`로 유지한다.
+1.8.3에서 Java 기본 패키지를 `moe.vespera.augmentbrawl`로 옮겼다. Gradle 그룹은 `moe.vespera`, 새 진입점은 `moe.vespera.augmentbrawl.AugmentBrawl`이다. 운영 수신기는 기존 1.8.2 재실행에 한해 이전 진입점도 인식한다. 새 빌드는 새 진입점과 해당 클래스 파일이 모두 필요하다. 플러그인 이름과 데이터 폴더는 `AugmentBrawl`로 유지한다.
 
 1. `build.gradle`과 `src/main/resources/plugin.yml`의 버전을 함께 변경한다. 같은 버전의 JAR을 덮어쓰지 않는다. 수치 변경과 서버별 기존 YAML 처리 방법을 [패치 내역](patches.md)에 기록한다.
 2. 아래 명령으로 표와 빌드를 확인한다. 공개할 파일에 키, 서버 주소, 로그, 실제 설정이나 플레이어 정보가 들어가지 않았는지 검토한다.
@@ -33,19 +33,39 @@ git status --short
 ```
 
 ```sh
-git tag -s 1.8.3 -m 'AugmentBrawl 1.8.3'
-git verify-tag 1.8.3
-git push origin 1.8.3
+git tag -s 1.8.4 -m '1.8.4'
+git verify-tag 1.8.4
+git push origin 1.8.4
 ```
 
-4. [새 릴리즈](https://github.com/vespera-moe/AugmentBrawl/releases/new)에서 해당 태그를 선택한다. 변경 내용과 적용 주의점을 쓰고 배포할 JAR, 아이콘 ZIP, 소스 ZIP 및 필요한 서명 파일을 첨부한다. 프리릴리즈 체크를 해제하고 정식 게시한다. **서버에는 게시한 태그를 Actions에서 직접 빌드해 테스트한 JAR**이 전달된다. 첨부 파일을 수동 교체해도 재배포되지 않는다.
-5. Actions에서 `Build and release` → `Deploy published release`를 확인한다. 실패한 경우에는 아래 복구 절차를 따른다. 공지에 적을 릴리즈 주소와 실제 설치 버전을 대조한다.
+4. [새 릴리즈](https://github.com/vespera-moe/AugmentBrawl/releases/new)에서 서명한 태그를 선택한다. **태그와 제목은 숫자 버전만** 쓴다. 예를 들어 둘 다 `1.8.4`로 입력한다. 변경 내용과 설치 주의점을 작성하고 아이콘·소스 ZIP을 첨부할 수 있다. 플러그인 JAR은 Actions가 자동 첨부하므로 수동으로 올릴 필요가 없다.
+5. 프리릴리즈 체크를 해제하고 정식 게시한다. Actions의 `Build and release`에서 빌드, 증명 발급, 파일 업로드, 검증과 배포가 차례로 성공했는지 확인한다. 게시 시점과 배포 완료 시점은 다르다.
 
-초기 릴리즈의 `.jar.asc`는 JAR에 대한 분리 서명이다. [공개키](https://github.com/vespera-moe.gpg)를 별도로 확인하고 가져온 뒤 검증한다. 첫 릴리즈의 주키 지문은 `6927 C6E7 4B41 BCCF B1F8 3886 DAD1 A33D DD4A 9B0F`이다.
+## 릴리즈 JAR 검증
+
+1.8.3부터 [GitHub Artifact Attestations](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations)로 빌드 출처를 서명한다. 커밋과 태그는 계속 로컬 개인 GPG 키로 서명한다. GitHub에 GPG 비밀키를 저장하지 않는다.
+
+아래 명령은 [GitHub CLI](https://cli.github.com/manual/gh_attestation_verify)를 사용한다. 로그인 후 이 저장소의 복제본에서 실행한다. 이후 버전은 태그와 JAR 이름을 함께 바꾼다. GPG 검증에는 [공개키](https://github.com/vespera-moe.gpg)가 필요하다. 주키 지문은 `6927 C6E7 4B41 BCCF B1F8 3886 DAD1 A33D DD4A 9B0F`이다.
 
 ```sh
-git verify-tag 1.8.2
-git verify-commit '1.8.2^{commit}'
+git fetch origin tag 1.8.3
+git verify-tag 1.8.3
+git verify-commit '1.8.3^{commit}'
+gh release download 1.8.3 -R vespera-moe/AugmentBrawl -p 'AugmentBrawl-1.8.3.jar'
+gh attestation verify AugmentBrawl-1.8.3.jar -R vespera-moe/AugmentBrawl \
+  --signer-workflow vespera-moe/AugmentBrawl/.github/workflows/release.yml \
+  --source-ref refs/tags/1.8.3 --source-digest "$(git rev-parse '1.8.3^{commit}')" \
+  --digest-alg sha256 --deny-self-hosted-runners
+```
+
+- 빌드가 통과하면 `actions/attest`가 해당 JAR의 SHA-256에 대한 출처 증명을 발급한다. 이 작업만 `id-token: write`와 `attestations: write`를 사용한다.
+- 파일 게시 작업만 `contents: write`를 받는다. 동일한 이름의 JAR이 이미 있으면 내용이 완전히 일치할 때만 진행한다. 기존 파일을 덮어쓰지 않는다.
+- 배포 작업이 공개 JAR을 다시 내려받아 최초 빌드 해시, 저장소, 태그, 커밋, 워크플로, GitHub 호스팅 러너를 확인한다. 증명 발급, 업로드, 검증 중 하나라도 실패하면 SSH 단계가 실행되지 않는다. 실패 원인을 확인한 후 같은 실행에서 실패한 작업을 재시도한다.
+- `GH_TOKEN`은 게시와 검증 단계에서 GitHub가 제공한 단기 토큰을 사용한다. 별도의 개인 토큰을 등록할 필요가 없다.
+
+1.8.2는 기존 JAR과 함께 제공된 `.jar.asc`를 사용한다. 두 파일을 내려받아 다음과 같이 검증한다.
+
+```sh
 gpg --verify AugmentBrawl-1.8.2.jar.asc AugmentBrawl-1.8.2.jar
 ```
 
@@ -70,7 +90,7 @@ gpg --verify AugmentBrawl-1.8.2.jar.asc AugmentBrawl-1.8.2.jar
 | `DEPLOY_KNOWN_HOSTS` | 신뢰하는 경로로 검증한 호스트 키 한 줄. 서버 변경 시 지문부터 재검증한다. |
 | `DEPLOY_SSH_KEY` | 이 저장소의 배포 전용 개인키. 관리자용 키와 분리한다. |
 
-빌드 잡은 위 비밀값에 접근하지 않는다. 배포 잡은 같은 실행에서 생성된 JAR만 내려받고 소스 코드를 체크아웃하지 않는다. 서버는 길이 제한과 SHA-256, 버전, 플러그인 정보, 내장 팩을 확인한다. [고정 커밋으로 지정한 Actions](https://docs.github.com/en/actions/reference/security/secure-use#using-third-party-actions)를 갱신할 때는 출처와 새 커밋을 확인한다. 접근 권한을 회수할 때는 서버에서 전용 공개키를 제거하고 환경 비밀값도 폐기한다.
+빌드 잡은 위 비밀값에 접근하지 않는다. 배포 잡은 검증 대상인 릴리즈 JAR만 내려받고 소스 코드를 체크아웃하지 않는다. 서버는 길이 제한과 SHA-256, 버전, 플러그인 정보, 내장 팩을 확인한다. [고정 커밋으로 지정한 Actions](https://docs.github.com/en/actions/reference/security/secure-use#using-third-party-actions)를 갱신할 때는 출처와 새 커밋을 확인한다. 접근 권한을 회수할 때는 서버에서 전용 공개키를 제거하고 환경 비밀값도 폐기한다.
 
 ## 재시작과 실패 처리
 

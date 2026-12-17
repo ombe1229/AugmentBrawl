@@ -11,6 +11,8 @@ permissions:
 
 jobs:
   build:
+    outputs:
+      jar_sha256: ${{ steps.jar.outputs.sha256 }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -26,7 +28,15 @@ jobs:
           python3 -m unittest discover -s deploy/tests
           ./gradlew --no-daemon clean build
           python3 -m deploy.check_build "$GITHUB_EVENT_PATH"
-      - name: Pass the tested plugin to the deployment job
+      - name: Record the exact tested JAR digest
+        id: jar
+        if: github.event_name == 'release' && !github.event.release.draft && !github.event.release.prerelease
+        run: |
+          set -euo pipefail
+          digest=$(sha256sum "build/libs/AugmentBrawl-$GITHUB_REF_NAME.jar" | cut -d ' ' -f 1)
+          [[ "$digest" =~ ^[a-f0-9]{64}$ ]]
+          echo "sha256=$digest" >> "$GITHUB_OUTPUT"
+      - name: Keep the tested JAR for release publication
         if: github.event_name == 'release' && !github.event.release.draft && !github.event.release.prerelease
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -35,8 +45,8 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  deploy:
-    name: Deploy published release
+  attest:
+    name: Sign the tested JAR digest
     if: >-
       github.repository == 'vespera-moe/AugmentBrawl' &&
       github.event_name == 'release' && github.event.action == 'published' &&
@@ -44,16 +54,73 @@ jobs:
       startsWith(github.ref, 'refs/tags/')
     needs: build
     runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: AugmentBrawl-${{ github.ref_name }}.jar
+          subject-digest: sha256:${{ needs.build.outputs.jar_sha256 }}
+          create-storage-record: false
+
+  publish:
+    name: Upload the tested JAR to the release
+    needs: [build, attest]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: tested-jar
+          path: tested
+          digest-mismatch: error
+      - name: Upload once and reject a conflicting existing asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          file="AugmentBrawl-$GITHUB_REF_NAME.jar"
+          echo "${{ needs.build.outputs.jar_sha256 }}  tested/$file" | sha256sum -c -
+          release=$(gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --json isDraft,isPrerelease,assets)
+          jq -e '(.isDraft == false) and (.isPrerelease == false)' <<< "$release" >/dev/null
+          if jq -e --arg name "$file" 'any(.assets[]; .name == $name)' <<< "$release" >/dev/null; then
+            gh release download "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --pattern "$file" --dir existing
+            cmp "tested/$file" "existing/$file"
+          else
+            gh release upload "$GITHUB_REF_NAME" "tested/$file" -R "$GITHUB_REPOSITORY"
+          fi
+
+  deploy:
+    name: Verify and deploy published release
+    needs: [build, publish]
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
+    permissions:
+      contents: read
+      attestations: read
     environment: production
     concurrency:
       group: augment-brawl-production
       cancel-in-progress: false
     steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: tested-jar
-          path: verified
+      - name: Verify the public release asset before exposing any SSH credentials
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF" == "refs/tags/$GITHUB_REF_NAME" ]]
+          file="AugmentBrawl-$GITHUB_REF_NAME.jar"
+          gh release download "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --pattern "$file" --dir verified
+          echo "${{ needs.build.outputs.jar_sha256 }}  verified/$file" | sha256sum -c -
+          gh attestation verify "verified/$file" --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" \
+            --source-ref "$GITHUB_REF" --source-digest "$GITHUB_SHA" \
+            --digest-alg sha256 --deny-self-hosted-runners
       - name: Send a single verified JAR to the restricted SSH receiver
         shell: bash
         env:
@@ -71,6 +138,7 @@ jobs:
           [[ -f "$jar" && ! -L "$jar" ]]
           stamp=$(python3 -c 'import datetime,json,sys; print(int(datetime.datetime.fromisoformat(json.load(open(sys.argv[1]))["release"]["published_at"]).timestamp()))' "$GITHUB_EVENT_PATH")
           checksum=$(sha256sum "$jar" | cut -d ' ' -f 1)
+          [[ "$checksum" == "${{ needs.build.outputs.jar_sha256 }}" ]]
           tmp=$(mktemp -d)
           trap 'rm -f "$tmp/identity" "$tmp/hosts"; rmdir "$tmp"' EXIT
           printf '%s\n' "$DEPLOY_SSH_KEY" > "$tmp/identity"
