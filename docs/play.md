@@ -48,7 +48,7 @@ Paper 1.21.11과 Java 21을 준비한다. 게임 서버 운영자가 [Minecraft 
 
 ## 리소스팩
 
-`AugmentBrawl-Icons-1.8.2.zip`을 게임 클라이언트가 접근할 수 있는 곳에 둔다. 외부 주소의 경로와 팩 ID가 아래와 일치해야 한다. 아래 주소는 예시이므로 실제 제공 주소로 교체한다. SHA-1은 배포하는 ZIP으로 다시 계산한다.
+`AugmentBrawl-Icons-1.8.3.zip`을 게임 클라이언트가 접근할 수 있는 곳에 둔다. 외부 주소의 경로와 팩 ID가 아래와 일치해야 한다. 아래 주소는 예시이므로 실제 제공 주소로 교체한다. SHA-1은 배포하는 ZIP으로 다시 계산한다.
 
 ```properties
 resource-pack=https://example.org/augmentbrawl/icons.zip
