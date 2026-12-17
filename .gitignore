@@ -1,0 +1,17 @@
+.gradle/
+build/
+out/
+.idea/
+*.iml
+.DS_Store
+__pycache__/
+*.pyc
+*.key
+*.pem
+.env
+.env.*
+server.properties
+eula.txt
+plugins/
+logs/
+world*/

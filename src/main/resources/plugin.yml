@@ -1,0 +1,22 @@
+name: AugmentBrawl
+main: dev.augments.brawl.AugmentBrawl
+version: '1.8.2'
+api-version: '1.21.11'
+description: 직업 없이 증강을 자유롭게 섞어 싸우는 라운드 난투전
+commands:
+  ab:
+    description: 증강 난투전 메뉴와 경기 관리
+    aliases: [난투, augmentbrawl]
+    usage: /ab help
+permissions:
+  brawl.play:
+    description: 경기 참가 및 관람 메뉴
+    default: true
+  brawl.host:
+    description: 경기 설정, 팀 배정, 시작과 중단
+    default: op
+  brawl.admin:
+    description: 설정 파일 읽기, 실험 경기와 증강 지급
+    default: op
+    children:
+      brawl.host: true

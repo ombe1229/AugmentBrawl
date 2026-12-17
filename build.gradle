@@ -1,0 +1,134 @@
+plugins {
+    id 'java'
+}
+
+group = 'dev.augments'
+version = '1.8.2'
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://repo.papermc.io/repository/maven-public/' }
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+}
+
+dependencies {
+    compileOnly 'io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT'
+    testImplementation 'io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT'
+    testImplementation 'org.mockbukkit.mockbukkit:mockbukkit-v1.21:4.116.3'
+    testImplementation platform('org.junit:junit-bom:6.0.3')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+    options.compilerArgs += ['-Xlint:deprecation', '-Xlint:unchecked']
+}
+
+test {
+    useJUnitPlatform()
+    maxHeapSize = '768m'
+    testLogging {
+        events 'failed', 'skipped'
+        exceptionFormat = 'full'
+    }
+    afterSuite { desc, outcome ->
+        if (!desc.parent) {
+            println "Tests: ${outcome.testCount}, passed: ${outcome.successfulTestCount}, failed: ${outcome.failedTestCount}, skipped: ${outcome.skippedTestCount}"
+        }
+    }
+}
+
+jar {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+
+tasks.named('wrapper') {
+    gradleVersion = '8.14.3'
+    distributionType = Wrapper.DistributionType.BIN
+    distributionSha256Sum = 'bd71102213493060956ec229d946beee57158dbd89d0e62b91bca0fa2c5f3531'
+}
+
+sourceSets {
+    main { java.srcDir 'src/shared/java' }
+    reference {
+        java.srcDirs 'tools'
+        java.include 'Reference.java'
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+    icons {
+        java.srcDirs 'src/icons/java', 'src/shared/java', 'src/main/java'
+        java.include 'PackArt.java', 'CooldownArt.java',
+                'dev/augments/brawl/CooldownFont.java', 'dev/augments/brawl/core/Augment.java'
+    }
+}
+
+['writeReference', 'verifyReference'].each { taskName ->
+    tasks.register(taskName, JavaExec) {
+        group = taskName == 'writeReference' ? 'documentation' : 'verification'
+        dependsOn referenceClasses
+        classpath = sourceSets.reference.runtimeClasspath
+        mainClass = 'Reference'
+        args taskName, project.version.toString()
+    }
+}
+
+tasks.named('check') { dependsOn 'verifyReference' }
+
+tasks.register('packIcons', JavaExec) {
+    group = 'build'
+    description = 'Generate the original item icons and private cooldown font for 1.21.11.'
+    dependsOn iconsClasses
+    classpath = sourceSets.icons.runtimeClasspath
+    mainClass = 'PackArt'
+    systemProperty 'java.awt.headless', 'true'
+    args layout.buildDirectory.dir('icons').get().asFile.absolutePath
+    inputs.files(sourceSets.icons.allSource)
+    outputs.dir layout.buildDirectory.dir('icons')
+}
+
+tasks.register('resourcePack', Zip) {
+    dependsOn packIcons
+    from layout.buildDirectory.dir('icons/pack')
+    archiveFileName = "AugmentBrawl-Icons-${version}.zip"
+    destinationDirectory = layout.buildDirectory.dir('distributions')
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+
+
+tasks.named('processResources') {
+    dependsOn tasks.named('resourcePack')
+    from(tasks.named('resourcePack').flatMap { it.archiveFile }) {
+        rename { 'brawl-icons.zip' }
+    }
+}
+
+tasks.register('sourceBundle', Zip) {
+    group = 'distribution'
+    archiveFileName = "AugmentBrawl-Source-${version}.zip"
+    destinationDirectory = layout.buildDirectory.dir('distributions')
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+    into('AugmentBrawl') {
+        from(projectDir) {
+            include 'src/**', 'gradle/wrapper/**', 'build.gradle', 'settings.gradle', 'gradlew.bat',
+                    'README.md', 'docs/**', 'tools/Reference.java', '.github/workflows/*.yml',
+                    'deploy/*.py', 'deploy/tests/*.py'
+        }
+        from('.gitignore', '.gitattributes')
+        from('gradlew') {
+            filePermissions { unix('rwxr-xr-x') }
+        }
+    }
+}
+
+tasks.named('assemble') {
+    dependsOn tasks.named('sourceBundle'), tasks.named('resourcePack')
+}
